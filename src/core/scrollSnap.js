@@ -67,6 +67,9 @@ export class ScrollSnap {
 
   settle() {
     if (this.reducedMotion()) return;
+    // Never pull against a scroll that is still moving: Lenis is mid-inertia,
+    // and a snap started now would yank the reader back.
+    if (this.lenis.isScrolling || Math.abs(this.lenis.velocity ?? 0) > 0.4) return;
     // At the very end of the page the reader is heading for the footer, not
     // for the last stop: never pull them back up.
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) return;

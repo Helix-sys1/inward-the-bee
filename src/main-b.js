@@ -8,6 +8,7 @@ import { gsap } from 'gsap';
 import { SceneManager } from './core/SceneManager.js';
 import { ScrollDirector } from './core/ScrollDirector.js';
 import { ScrollSnap } from './core/scrollSnap.js';
+import { INTRO_DONE, startIntro } from './intro.js';
 import { createQuality, detectTier } from './core/quality.js';
 import { ResolutionGovernor } from './core/resolution.js';
 import { JOURNEY, SCROLL_VH_PER_UNIT } from './core/journey.js';
@@ -85,6 +86,16 @@ function boot() {
     stopSelector: '.med-slide, .bee-slide, .philosophy-slide',
     reducedMotion: () => quality.reducedMotion,
   });
+
+  // The opening film runs before anything else: the page holds still behind
+  // it, then hands over at the top of the skin entry.
+  director.lenis.stop();
+  window.addEventListener(INTRO_DONE, () => {
+    director.restart();
+    director.lenis.start();
+    document.body.classList.remove('intro-open');
+  });
+  startIntro();
 
   // prefers-reduced-motion, followed live if the reader changes it: no scroll
   // smoothing, no zoom blur, gentle crossfades instead of the rushing rewind,

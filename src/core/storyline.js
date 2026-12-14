@@ -28,8 +28,9 @@ const HOTSPOT_SHARE = [0.08, 0.96];
  */
 export function buildStoryline(timeline, outro = OUTRO_UNITS) {
   for (const key of ['hold', 'rewind', 'rest']) {
-    if (!(outro[key] > 0)) throw new Error(`Outro "${key}" must be a positive duration.`);
+    if (!(outro[key] >= 0)) throw new Error(`Outro "${key}" must not be negative.`);
   }
+  if (!(outro.hold > 0)) throw new Error('Outro "hold" must be a positive duration.');
   const journeyEnd = timeline.total;
   const holdEnd = journeyEnd + outro.hold;
   const rewindEnd = holdEnd + outro.rewind;
@@ -63,7 +64,9 @@ export function buildStoryline(timeline, outro = OUTRO_UNITS) {
       fact: { start: journeyEnd + 0.02, end: holdEnd - 0.03 },
       rewind: { start: holdEnd, end: rewindEnd },
       // Appears as the camera settles back on the skin and stays to the end.
-      closing: { start: rewindEnd - 0.08, end: Infinity },
+      // With no rewind (the journey ends on the DNA and goes straight on into
+      // the joint) there is nothing to close on.
+      closing: rewindEnd > holdEnd ? { start: rewindEnd - 0.08, end: Infinity } : null,
     },
   };
 }
@@ -71,6 +74,8 @@ export function buildStoryline(timeline, outro = OUTRO_UNITS) {
 /** Which part of the story `u` (units of scroll) is in. */
 export function phaseAt(storyline, u) {
   if (u <= storyline.journeyEnd) return 'journey';
+  // No rewind: the hold on the DNA is the last frame of the journey.
+  if (storyline.rewindEnd <= storyline.holdEnd) return 'hold';
   if (u <= storyline.holdEnd) return 'hold';
   if (u < storyline.rewindEnd) return 'rewind';
   return 'rest';
@@ -87,6 +92,8 @@ export function journeyProgressAt(storyline, u) {
   if (!Number.isFinite(u) || u <= 0) return 0;
   if (u <= journeyEnd) return u / journeyEnd;
   if (u <= holdEnd) return 1;
+  // No rewind: the camera stays in the DNA, so the joint follows it directly.
+  if (rewindEnd <= holdEnd) return 1;
   if (u < rewindEnd) return 1 - smoothstep(holdEnd, rewindEnd, u);
   return 0;
 }

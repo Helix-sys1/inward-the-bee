@@ -51,9 +51,10 @@ function boot() {
   document.documentElement.dataset.quality = quality.tier;
   const manager = new SceneManager({ renderer, journey: JOURNEY, quality });
 
-  // The page scroll is the journey plus the closing sequence after DNA
-  // (see storyline.js), plus one viewport for the sticky canvas.
-  const storyline = buildStoryline(manager.timeline);
+  // The page scroll is the journey plus the hold on the DNA, plus one
+  // viewport for the sticky canvas. No closing rewind: the page does not
+  // travel back out to the skin, it goes straight on into the joint.
+  const storyline = buildStoryline(manager.timeline, { hold: 0.4, rewind: 0, rest: 0 });
   track.style.height = `${storyline.total * SCROLL_VH_PER_UNIT + 100}vh`;
   /** Scroll position in timeline units. */
   let storyU = 0;

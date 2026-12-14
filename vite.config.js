@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
-  base: './',
+// GitHub Pages serves this repository from https://helix-sys1.github.io/inward-the-bee/,
+// so the production build has to be based on that sub-path (otherwise every JS, CSS,
+// image, texture, audio and GLB request goes to the domain root and 404s).
+// The dev server keeps "/", and VITE_BASE overrides the build base (vercel.json sets it to "/").
+export default defineConfig(({ mode }) => ({
+  base: process.env.VITE_BASE || (mode === 'production' ? '/inward-the-bee/' : '/'),
   build: {
     rolldownOptions: {
       output: {
@@ -18,4 +22,4 @@ export default defineConfig({
     // three.js on its own is ~575 kB minified (~143 kB gzip); that chunk is expected.
     chunkSizeWarningLimit: 600,
   },
-});
+}));

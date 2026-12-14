@@ -119,16 +119,18 @@
   .philosophy-slide__points--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 2.2rem;
-    max-width: none;
+    /* Kept clear of the figure standing in the right of the frame. */
+    max-width: 30rem;
   }
 }
 /* The slide's source line, in small type at the bottom of the slide. */
 .philosophy-slide__source {
   margin: 1.6rem 0 0;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 300;
   letter-spacing: 0.04em;
-  color: #7f8ca8;
+  color: #9fb0cc;
+  text-shadow: 0 1px 3px rgba(3, 5, 12, 0.9);
 }
 
 .philosophy-stage {
@@ -190,7 +192,7 @@ body.is-philosophy-active .philosophy-stage { opacity: 1; visibility: visible; }
     z-index: -1;
     border-radius: 10px;
     pointer-events: none;
-    background: radial-gradient(125% 95% at 20% 40%, rgba(4, 6, 14, 0.88), rgba(4, 6, 14, 0.6) 60%, rgba(4, 6, 14, 0) 100%);
+    background: radial-gradient(120% 100% at 22% 42%, rgba(4, 6, 14, 0.9), rgba(4, 6, 14, 0.55) 55%, rgba(4, 6, 14, 0) 82%);
   }
 }
 

@@ -16,7 +16,7 @@ export class ScaleIndicator {
 
     this.root = document.createElement('aside');
     this.root.className = 'scale';
-    this.root.setAttribute('aria-label', 'Skala');
+    this.root.setAttribute('aria-label', 'Scale');
 
     this.current = document.createElement('p');
     this.current.className = 'scale__current';

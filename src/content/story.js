@@ -27,7 +27,7 @@ const REF = {
   histology: 'Ross & Pawlina, Histology: A Text and Atlas',
 };
 
-export const NOTE = 'Visual ini ilustrasi. Bentuk, warna, dan kepadatannya disederhanakan atau didramatisir.';
+export const NOTE = '';
 
 /**
  * Per scene, dengan urutan dan id yang sama dengan journey.js.
@@ -35,7 +35,7 @@ export const NOTE = 'Visual ini ilustrasi. Bentuk, warna, dan kepadatannya dised
  */
 export const SCENES = {
   skin: {
-    label: 'Kulit',
+    label: 'Skin',
     scale: '±1 cm',
     scaleCheck: { level: 'disarankan', what: 'Lebar pandang kira-kira 1–2 cm', source: 'Ukuran pori dan rambut di scene ini' },
     caption: {
@@ -103,7 +103,7 @@ export const SCENES = {
   },
 
   vessel: {
-    label: 'Pembuluh darah',
+    label: 'Blood vessel',
     scale: '±100 µm',
     scaleCheck: { level: 'disarankan', what: 'Diameter pembuluh ±10× sel darah merah', source: REF.guyton },
     caption: {
@@ -130,7 +130,7 @@ export const SCENES = {
   },
 
   cell: {
-    label: 'Sel',
+    label: 'Cell',
     scale: '±20 µm',
     scaleCheck: { level: 'disarankan', what: 'Diameter sel di scene ±20 µm', source: REF.bionumbers },
     caption: {
@@ -164,7 +164,7 @@ export const SCENES = {
   },
 
   nucleus: {
-    label: 'Inti sel',
+    label: 'Nucleus',
     scale: '±5 µm',
     scaleCheck: { level: 'disarankan', what: 'Diameter inti ±5–10 µm', source: REF.bionumbers },
     caption: {
@@ -250,24 +250,24 @@ export const OUTRO = {
 
 /** Teks antarmuka untuk titik klik. */
 export const UI = {
-  hotspotPrefix: 'Fakta:',
-  closeFact: 'Tutup fakta',
+  hotspotPrefix: 'Fact:',
+  closeFact: 'Close fact',
 };
 
 /** Kalau tampilan 3D tidak bisa jalan (lihat src/ui/Fallback.js). */
 export const FALLBACK = {
   unsupported: {
-    title: 'Perjalanan 3D-nya belum bisa tampil di sini',
-    text: 'Browser atau perangkat ini belum mendukung WebGL 2, teknologi grafis yang dipakai Inward. Coba buka di versi terbaru Chrome, Edge, Firefox, atau Safari. Sementara itu, ini perjalanannya dalam bentuk teks.',
+    title: 'This 3D journey cannot run here',
+    text: 'This browser or device does not support WebGL 2, the graphics technology the journey uses. Try the latest Chrome, Edge, Firefox or Safari.',
   },
   failed: {
-    title: 'Tampilan 3D gagal dimulai',
-    text: 'WebGL tersedia, tapi gagal dijalankan di perangkat ini (biasanya karena driver grafis atau akselerasi hardware dimatikan). Ini perjalanannya dalam bentuk teks.',
+    title: 'The 3D view failed to start',
+    text: 'WebGL is available but failed on this device, usually because of the graphics driver or hardware acceleration being off.',
   },
   contextLost: {
-    title: 'Tampilan 3D berhenti',
-    text: 'Perangkat grafis di-reset atau kehabisan memori. Muat ulang halaman untuk melanjutkan.',
+    title: 'The 3D view stopped',
+    text: 'The graphics device was reset or ran out of memory. Reload the page to continue.',
   },
-  reload: 'Muat ulang',
-  journeyHeading: 'Perjalanannya, dalam teks',
+  reload: 'Reload',
+  journeyHeading: 'The journey, as text',
 };

@@ -1,3 +1,4 @@
+import './med.js';
 import './bee.js';
 import './philosophy.js';
 import './styles.css';
@@ -17,11 +18,8 @@ import { showFallback } from './ui/Fallback.js';
 import { Captions } from './ui/Captions.js';
 import { Hotspots } from './ui/Hotspots.js';
 import { buildStoryline, journeyProgressAt, phaseAt, rewindAt } from './core/storyline.js';
-import { NOTE, OUTRO, SCENES, UI } from './content/story.js';
+import { SCENES, UI } from './content/story.js';
 import { smoothstep } from './utils/math.js';
-
-/** Seconds the illustration note stays up after the page opens. */
-const NOTE_SECONDS = 7;
 
 function boot() {
   const canvas = document.querySelector('#webgl');
@@ -116,38 +114,19 @@ function boot() {
   const spans = manager.timeline.spans;
   const scale = new ScaleIndicator(document.body, JOURNEY.scenes);
 
-  // The illustration note is read at the start, fades after a few seconds,
-  // and comes back with the closing text at the very end.
-  const note = Object.assign(document.createElement('p'), { className: 'note', textContent: NOTE });
-  document.body.append(note);
-  let noteExpired = false;
-  setTimeout(() => {
-    noteExpired = true;
-  }, NOTE_SECONDS * 1000);
-
-  const captions = new Captions(document.body, [
-    ...storyline.scenes.map((scene) => ({ id: scene.id, window: scene.caption, ...SCENES[scene.id].caption })),
-    { id: 'outro-fact', window: storyline.outro.fact, variant: 'statement', ...OUTRO.fact },
-    {
-      id: 'outro-closing',
-      window: storyline.outro.closing,
-      ...OUTRO.closing,
-      action: {
-        label: OUTRO.replay,
-        onClick: () => {
-          director.restart();
-          // The button is gone at the top; start keyboard focus from the page again.
-          document.activeElement?.blur();
-        },
-      },
-    },
-  ], { reducedMotion: () => quality.reducedMotion });
+  /* The journey is visual only: no captions, no click-point facts. The text
+     inherited from the base project is off the page, and Housam's own slides
+     are the ones that carry words. */
+  const captions = new Captions(document.body, [], { reducedMotion: () => quality.reducedMotion });
+  const SCENES_WITHOUT_TEXT = Object.fromEntries(
+    Object.entries(SCENES).map(([id, scene]) => [id, { ...scene, hotspots: [] }]),
+  );
 
   // Click points stay clear of every other overlay.
-  const fixedOverlays = [document.querySelector('.brand'), note, scale.root, document.querySelector('#sound-toggle')];
+  const fixedOverlays = [document.querySelector('.brand'), scale.root, document.querySelector('#sound-toggle')];
   const hotspots = new Hotspots(document.body, {
     storyline,
-    content: SCENES,
+    content: SCENES_WITHOUT_TEXT,
     ui: UI,
     sceneAt: (index) => manager.sceneAt(index),
     blockers: () => [
@@ -173,9 +152,13 @@ function boot() {
       quality.pixelRatio = renderScale;
       resize();
     }
-    // Pause the first WebGL scene while the Bee chapter is on screen. This
-    // keeps the two independent 3D renderers from competing for the GPU.
-    if (!document.body.classList.contains('is-bee-active') && !document.body.classList.contains('is-philosophy-active')) {
+    // Pause the first WebGL scene while a chapter with its own 3D stage is on
+    // screen. This keeps the independent renderers from competing for the GPU.
+    if (
+      !document.body.classList.contains('is-med-active') &&
+      !document.body.classList.contains('is-bee-active') &&
+      !document.body.classList.contains('is-philosophy-active')
+    ) {
       renderer.info.reset();
       // Full motion uses the real clock (the vessel's heartbeat stays in step
       // with the audio); reduced motion a slowed one (its pulse is off anyway).
@@ -186,7 +169,6 @@ function boot() {
     audio?.update({ fromId: spans[from].id, toId: to !== null ? spans[to].id : null, mix, time });
     scale.update(manager.state.active);
     captions.update(storyU);
-    note.classList.toggle('is-faded', noteExpired && storyU < storyline.outro.closing.start);
     hotspots.update({ u: storyU, state: manager.state, time, width: canvas.clientWidth || window.innerWidth, height: canvas.clientHeight || window.innerHeight });
 
     const rewind = rewindAt(storyline, storyU);

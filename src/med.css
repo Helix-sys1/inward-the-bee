@@ -1,0 +1,303 @@
+/* Medicine chapter: the third 3D world, between the inward journey and the bee.
+   Same slide system and typography as the Bee and Philosophy chapters, a
+   different place: near-black crimson, ivory bone, cool immune cells, and the
+   joint in the right of the frame while the words keep the left column. */
+
+.med-experience {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 85% at 50% 0%, #1a0a0c 0%, #0c0507 48%, #060304 100%);
+  color: #f2e6df;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  overflow: clip;
+}
+
+/* One stop point per screen: each slide is exactly one viewport tall, so a
+   stop lands where the reader's scroll comes to rest and the beat behind it
+   has already settled. A slide carrying copy is allowed to grow past one
+   screen where the words need it (a phone), and the joint holds its beat while
+   that slide is on screen. */
+.med-section {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  z-index: 2;
+}
+
+.med-slide {
+  padding: 0;
+  overflow: hidden;
+}
+/* A slide with words is never clipped: if the copy needs more than a screen,
+   the section grows and the reader scrolls through it. */
+.med-slide.has-copy {
+  height: auto;
+  min-height: 100vh;
+  padding: clamp(4rem, 10vh, 7rem) 0;
+  overflow: visible;
+}
+/* The text keeps the left column; the joint has the right of the frame. */
+.med-slide__inner {
+  width: min(36rem, 88vw);
+  margin: 0 0 0 clamp(1.5rem, 7vw, 9rem);
+  position: relative;
+  z-index: 3;
+  overflow-wrap: break-word;
+}
+.med-slide__eyebrow {
+  margin: 0 0 1.1rem;
+  font-size: clamp(0.68rem, 1vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ff9d7a;
+}
+.med-slide__title {
+  margin: 0;
+  max-width: 24ch;
+  font-size: clamp(1.6rem, 3.2vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.12;
+  color: #f9efe6;
+  text-wrap: balance;
+}
+.med-slide__subtitle {
+  margin: 1rem 0 0;
+  max-width: 32ch;
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #ffc2a3;
+}
+.med-slide__text {
+  margin: 1rem 0 0;
+  max-width: 46ch;
+  font-size: clamp(0.92rem, 1.15vw, 1rem);
+  font-weight: 300;
+  line-height: 1.65;
+  color: #dcc8be;
+}
+
+/* The mechanism's own terms, as small chips: the labels the joint carries. */
+.med-slide__terms {
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  max-width: 34rem;
+}
+.med-slide__term {
+  padding: 0.34rem 0.85rem;
+  border: 1px solid rgba(255, 157, 122, 0.42);
+  border-radius: 999px;
+  background: rgba(255, 122, 90, 0.07);
+  font-size: clamp(0.76rem, 0.95vw, 0.86rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #ffd3bd;
+  white-space: nowrap;
+}
+
+.med-slide__points {
+  margin: 1.4rem 0 0;
+  padding: 0;
+  max-width: 48ch;
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+.med-slide__points li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.med-slide__points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #ff9d7a;
+}
+.med-slide__point-label {
+  display: block;
+  font-size: clamp(0.93rem, 1.15vw, 1rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: #f6e9df;
+}
+.med-slide__point-text {
+  display: block;
+  font-size: clamp(0.88rem, 1.1vw, 0.96rem);
+  font-weight: 300;
+  line-height: 1.6;
+  color: #d3bcb0;
+}
+.med-slide__point-label + .med-slide__point-text { margin-top: 0.1rem; }
+.med-slide__after {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 157, 122, 0.28);
+  max-width: 48ch;
+}
+.med-slide__source {
+  margin: 1.6rem 0 0;
+  font-size: 0.74rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: #b6a096;
+  text-shadow: 0 1px 3px rgba(6, 3, 4, 0.9);
+}
+
+.med-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+.med-stage canvas { display: block; width: 100%; height: 100%; }
+/* A slide with words gets a scrim over the 3D, so the copy always reads: a
+   gradient across the left column on a wide screen, a wash over the whole
+   frame on a phone. */
+.med-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  background: linear-gradient(90deg, rgba(7, 3, 4, 0.95) 0%, rgba(7, 3, 4, 0.88) 30%, rgba(7, 3, 4, 0.45) 48%, rgba(7, 3, 4, 0) 64%);
+}
+body.is-med-copy .med-stage::after { opacity: 1; }
+@media (max-width: 899px) {
+  .med-stage::after {
+    background: radial-gradient(125% 105% at 34% 46%, rgba(7, 3, 4, 0.9), rgba(7, 3, 4, 0.62) 58%, rgba(7, 3, 4, 0.22) 100%);
+  }
+}
+
+/* Labels pinned to the joint: the terms sit next to what they name, the way
+   the reference animation labels its own cells. */
+.med-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid rgba(255, 190, 160, 0.35);
+  border-radius: 4px;
+  background: rgba(10, 4, 6, 0.55);
+  backdrop-filter: blur(2px);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #ffdccb;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.35s ease;
+}
+.med-label::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 5px;
+  height: 1px;
+  background: rgba(255, 190, 160, 0.6);
+}
+
+/* The stop points, as a rail of dots: which of the beats the reader is resting
+   on, and a way to jump to any of them. No words, so the section stays free of
+   copy until Houser's slides arrive. */
+.med-rail {
+  position: absolute;
+  top: 50%;
+  right: clamp(0.9rem, 2.4vw, 2.2rem);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  pointer-events: auto;
+}
+body.is-med-active .med-rail { opacity: 1; visibility: visible; }
+.med-rail__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid rgba(255, 190, 160, 0.55);
+  border-radius: 50%;
+  background: rgba(255, 190, 160, 0.12);
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+.med-rail__dot:hover,
+.med-rail__dot:focus-visible { border-color: #ffd3bd; background: rgba(255, 211, 189, 0.5); }
+.med-rail__dot.is-current {
+  background: #ff9d7a;
+  border-color: #ff9d7a;
+  transform: scale(1.45);
+  box-shadow: 0 0 10px rgba(255, 130, 90, 0.65);
+}
+@media (max-width: 899px) {
+  .med-rail { display: none; }
+}
+
+/* While this chapter is on screen, the inward journey and its overlays step
+   aside: the same list the Bee and Philosophy chapters hide. */
+body.is-med-active .note,
+body.is-med-active .scale,
+body.is-med-active .captions,
+body.is-med-active .hotspots,
+body.is-med-active .fact,
+body.is-med-active .debug-hud,
+body.is-med-active #webgl,
+body.is-med-active .brand,
+body.is-med-active #sound-toggle,
+body.is-med-active #scroll-hint { opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0.5s ease; }
+body.is-med-active .med-stage { opacity: 1; visibility: visible; }
+
+@media (max-width: 899px) {
+  .med-label { display: none; }
+}
+
+@media (max-width: 767px) {
+  .med-slide__inner { width: min(36rem, 90vw); margin: 0 auto; }
+  .med-slide__title { max-width: 100%; }
+  .med-slide__subtitle,
+  .med-slide__text,
+  .med-slide__points,
+  .med-slide__terms,
+  .med-slide__after { max-width: 100%; }
+  /* The joint sits behind the copy on a phone, so a soft wash keeps it legible.
+     Only once there is copy to keep legible. */
+  .med-slide__inner.has-copy::before {
+    content: '';
+    position: absolute;
+    inset: -1.6rem -1rem;
+    z-index: -1;
+    border-radius: 10px;
+    pointer-events: none;
+    background: radial-gradient(120% 100% at 30% 45%, rgba(8, 3, 5, 0.92), rgba(8, 3, 5, 0.6) 55%, rgba(8, 3, 5, 0) 84%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .med-stage { transition: none; }
+  .med-label { transition: none; }
+}

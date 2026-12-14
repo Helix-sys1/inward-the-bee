@@ -109,7 +109,9 @@ function initPhilosophy() {
     return new THREE.Points(geometry, material);
   }
 
+  const FIGURE_SCALE = 1.8;
   const figure = buildFigure(9000);
+  figure.scale.setScalar(FIGURE_SCALE);
   scene.add(figure);
 
   const core = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -119,8 +121,8 @@ function initPhilosophy() {
     blending: THREE.AdditiveBlending,
     opacity: 0.55,
   }));
-  core.position.copy(CORE);
-  core.scale.setScalar(1.7);
+  core.position.copy(CORE).multiplyScalar(FIGURE_SCALE);
+  core.scale.setScalar(1.7 * FIGURE_SCALE);
   scene.add(core);
 
   const floor = new THREE.Mesh(
@@ -142,9 +144,9 @@ function initPhilosophy() {
   const FRAMES = 7;
   for (let i = 0; i < FRAMES; i += 1) {
     const t = i / (FRAMES - 1);
-    const width = 5.2 - 3.3 * t;
-    const height = 3.5 - 2.15 * t;
-    const z = 13.5 - 10.6 * t;
+    const width = 6.2 - 3.6 * t;
+    const height = 4.6 - 2.3 * t;
+    const z = 13.5 - 9 * t;
     const corners = [
       -width / 2, 0, 0, width / 2, 0, 0,
       width / 2, 0, 0, width / 2, height, 0,
@@ -170,7 +172,7 @@ function initPhilosophy() {
   const rings = [];
   for (let i = 0; i < 3; i += 1) {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.1 + i * 0.55, 0.006, 6, 180),
+      new THREE.TorusGeometry((2.1 + i * 0.55) * FIGURE_SCALE, 0.006 * FIGURE_SCALE, 6, 180),
       new THREE.MeshBasicMaterial({
         color: i === 1 ? 0xffd7a6 : 0x8fadff,
         transparent: true,
@@ -179,7 +181,7 @@ function initPhilosophy() {
         blending: THREE.AdditiveBlending,
       }),
     );
-    ring.position.y = 0.95;
+    ring.position.y = 0.95 * FIGURE_SCALE;
     ring.rotation.x = Math.PI / 2 + (i - 1) * 0.22;
     ring.rotation.z = i * 0.5;
     scene.add(ring);
@@ -213,22 +215,11 @@ function initPhilosophy() {
      keeps moving between slides instead of jumping. */
   const CAMERA_PATH = [
     [0, 1.6, 16.2],
-    [0.5, 1.55, 11.6],
-    [-2.5, 1.4, 7.8],
-    [-1.1, 1.22, 3.7],
-    [1.6, 1.4, 2.9],
-    [0, 2.2, 10.8],
-  ];
-  const LOOK_PATH = [
-    [0, 1.2, 0],
-    [0, 1.12, 0],
-    [-0.25, 1.05, 0],
-    [0, 1.1, 0],
-    [0, 1.16, 0],
-    [0, 0.95, 0],
+    [0, 1.5, 11.4],
+    [0, 1.4, 7.6],
+    [0, 1.32, 5.0],
   ];
   const positionCurve = new THREE.CatmullRomCurve3(CAMERA_PATH.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5);
-  const lookCurve = new THREE.CatmullRomCurve3(LOOK_PATH.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5);
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let motion = motionQuery.matches ? 0.3 : 1;
@@ -250,12 +241,14 @@ function initPhilosophy() {
     // Catmull-Rom needs n-1 segments, and the curve is parameterised 0..1
     // across all of them, so progress maps straight onto it.
     camera.position.copy(positionCurve.getPoint(progress));
-    look.copy(lookCurve.getPoint(progress));
     if (narrow) {
       // A phone screen is tall and thin: step back so the figure still fits.
       camera.position.z += 2.6;
-      camera.position.x *= 1.1;
     }
+    // Look left of the person, so the figure lands in the right of the frame
+    // and the left column stays clear for the text. On a phone the figure sits
+    // behind the copy instead, with a wash under it.
+    look.set(narrow ? 0 : -0.13 * camera.position.z, narrow ? 1.35 : 1.5, 0);
     // A little life while the reader stops to read.
     if (motion > 0.5) {
       camera.position.x += Math.sin(time * 0.32) * 0.09;
@@ -290,7 +283,11 @@ function initPhilosophy() {
 
     figure.rotation.y = Math.sin(time * 0.12) * 0.12 * motion;
     const breath = 1 + Math.sin(time * 0.9) * 0.012 * motion;
-    figure.scale.set(breath, 1 + Math.sin(time * 0.9 + 0.4) * 0.01 * motion, breath);
+    figure.scale.set(
+      FIGURE_SCALE * breath,
+      FIGURE_SCALE * (1 + Math.sin(time * 0.9 + 0.4) * 0.01 * motion),
+      FIGURE_SCALE * breath,
+    );
     core.material.opacity = 0.45 + Math.sin(time * 0.8) * 0.1 * motion;
 
     // A threshold the camera has reached fades out, so no line ever cuts

@@ -2,73 +2,68 @@
  * Everything the Philosophy chapter says, as data.
  *
  * Same shape as the Bee chapter (see content/bee-slides.js): one object = one
- * slide = one screen of scroll, and the camera moves to its next position on
- * the same scroll step. To add a section, append an object to
- * PHILOSOPHY_SLIDES; the layout, the scroll behaviour and the 3D scene do not
- * need to change. Fields, all optional except title:
+ * slide = one screen of scroll, and the camera moves with the same scroll. To
+ * add a section, append an object to PHILOSOPHY_SLIDES; the layout, the scroll
+ * behaviour and the 3D scene do not need to change. Fields, all optional
+ * except title:
  *
  *   id        stable slug, used for the section's element id
- *   eyebrow   small label above the title, e.g. the movement of the argument
+ *   eyebrow   small label above the title
  *   title     the slide heading
  *   subtitle  a second line under the heading
  *   body      array of paragraphs
- *   points    array of { label, text }, rendered as a numbered list
- *   quote     { text, source } for one large pull quote
+ *   points    array of bullets: a plain string, or { label, text }
+ *   after     one paragraph placed after the bullets
+ *   sources   the slide's source lines, kept here and hidden until SHOW_SOURCES
  *
- * No references are shown anywhere in this chapter, by request.
+ * The words are Housam's own, from the project brief, verbatim. Do not
+ * paraphrase them.
  */
+
+/** The source lines stay in the data but off the slides for now. */
+export const SHOW_SOURCES = false;
+
 export const PHILOSOPHY_SLIDES = [
   {
     id: 'who-is-the-patient',
     eyebrow: 'Philosophy',
-    title: 'Who is the patient beyond the diagnosis?',
-    subtitle: 'The case, the body, and the person',
-    body: [
-      'A diagnosis can describe what is happening in a body. It cannot describe the person it is happening to.',
+    title: 'Who is the Patient beyond the diagnosis?',
+    points: [
+      "A diagnosis describes a medical condition, not the entirety of a person's identity",
+      'Every patient has individual experiences, emotions, values, beliefs and personal circumstances.',
+      'The same disease can affect different people in different ways.',
+      'Understanding patients requires looking beyond physical symptoms.',
     ],
+    sources: ['Cassell 1982'],
   },
   {
-    id: 'a-condition-not-a-person',
-    eyebrow: 'One — the name of the condition',
-    title: 'A diagnosis names a condition, not a person.',
-    body: [
-      'Every patient brings their own experience, emotions, values, beliefs and circumstances, and the same disease lands differently on each of them.',
+    id: 'human-dignity',
+    eyebrow: 'Human dignity',
+    title: 'Human Dignity: Seeing a Person, Not Just a Medical Case',
+    points: [
+      'Medical diagnosis focuses on identifying disease.',
+      'Human-centred care recognizes individuality.',
+      'Patients deserve dignity, respect and autonomy.',
+      'Medical treatment should consider patient preferences and experiences.',
     ],
+    sources: ['WMA 2017'],
   },
   {
-    id: 'the-case-and-the-body',
-    eyebrow: 'Two — the case and the body',
-    title: 'The case is in the file. The disease is in the body.',
+    id: 'holistic-care',
+    eyebrow: 'Holistic care',
+    title: 'Holistic Care: Understanding the Human Being as a Whole',
     body: [
-      'A case is what a record can hold: findings, measurements, a name on a chart. A body is what the disease acts on: joints, tissue, inflammation.',
-      'The patient is neither of those things. The patient is the one for whom all of it is happening.',
+      'Holistic care recognizes the patient as a whole person through its five dimensions:',
     ],
-  },
-  {
-    id: 'dignity',
-    eyebrow: 'Three — dignity',
-    title: 'Medicine identifies the disease. Care sees the person.',
-    body: [
-      'Patients deserve respect, dignity and autonomy, and their preferences belong inside the plan, not outside it.',
+    points: [
+      { label: 'Physical', text: 'Pain, inflammation and mobility.' },
+      { label: 'Psychological', text: 'Anxiety, stress and emotional wellbeing.' },
+      { label: 'Social', text: 'Family, relationships and participation in daily life.' },
+      { label: 'Cultural', text: 'Personal beliefs, values and circumstances.' },
+      { label: 'Personal values and identity', text: 'Individual priorities, goals, preferences and sense of self.' },
     ],
-  },
-  {
-    id: 'the-whole-person',
-    eyebrow: 'Four — the whole person',
-    title: 'Physical, psychological, social, cultural, spiritual.',
-    body: [
-      'In rheumatoid arthritis that means asking not only about pain and inflammation, but about independence, relationships, emotional wellbeing and quality of life.',
-    ],
-  },
-  {
-    id: 'existence-and-value',
-    eyebrow: 'Five — existence and value',
-    title: 'The person exists before the diagnosis, and outlives it.',
-    quote: {
-      text: 'A disease is what is treated. A life is what is cared for.',
-    },
-    body: [
-      'The diagnosis never gave the person their value, and it cannot take it away.',
-    ],
+    after:
+      "Application to Rheumatoid Arthritis: healthcare should consider not only the physical symptoms of RA, but also how the condition affects the patient's independence, relationships, emotional wellbeing and quality of life.",
+    sources: ['WHO 2016'],
   },
 ];

@@ -1,4 +1,4 @@
-import { PHILOSOPHY_SLIDES } from './content/philosophy-slides.js';
+import { PHILOSOPHY_SLIDES, SHOW_SOURCES } from './content/philosophy-slides.js';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -10,8 +10,8 @@ function element(tag, className, text) {
 /**
  * Turns the slide data into the DOM the Philosophy chapter scrolls through: one
  * <section class="philosophy-section philosophy-slide"> per entry in
- * PHILOSOPHY_SLIDES, in order. philosophy.js moves the camera by the same
- * index, so nothing here knows about the 3D.
+ * PHILOSOPHY_SLIDES, in order. philosophy.js moves the camera with the same
+ * scroll, so nothing here knows about the 3D.
  *
  * @param {HTMLElement | null} host
  * @param {Array<object>} slides
@@ -36,21 +36,28 @@ export function renderPhilosophySlides(host, slides = PHILOSOPHY_SLIDES) {
     }
 
     if (slide.points?.length) {
-      const list = element('ol', 'philosophy-slide__points');
+      const list = element('ul', 'philosophy-slide__points');
       for (const point of slide.points) {
         const item = document.createElement('li');
-        item.append(element('span', 'philosophy-slide__point-label', point.label));
-        item.append(element('span', 'philosophy-slide__point-text', point.text));
+        if (typeof point === 'string') {
+          item.append(element('span', 'philosophy-slide__point-text', point));
+        } else {
+          item.append(element('span', 'philosophy-slide__point-label', point.label));
+          item.append(element('span', 'philosophy-slide__point-text', point.text));
+        }
         list.append(item);
       }
       inner.append(list);
     }
 
-    if (slide.quote) {
-      const quote = element('blockquote', 'philosophy-slide__quote');
-      quote.append(element('p', 'philosophy-slide__quote-text', slide.quote.text));
-      if (slide.quote.source) quote.append(element('cite', 'philosophy-slide__quote-source', slide.quote.source));
-      inner.append(quote);
+    if (slide.after) inner.append(element('p', 'philosophy-slide__text philosophy-slide__after', slide.after));
+
+    // The source lines live in the data and stay off the slides until
+    // SHOW_SOURCES is turned on.
+    if (slide.sources?.length) {
+      const sources = element('p', 'philosophy-slide__sources', slide.sources.join(' \u00b7 '));
+      sources.hidden = !SHOW_SOURCES;
+      inner.append(sources);
     }
 
     section.append(inner);

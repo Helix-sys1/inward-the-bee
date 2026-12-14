@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { gsap } from 'gsap';
 import beeModelUrl from './assets/bee/demon_bee_full_texture.glb?url';
+import { renderBeeSlides } from './beeSlides.js';
 import './bee.css';
 
 const root = document.querySelector('#bee-experience');
 const stage = document.querySelector('#container3D');
 if (root && stage) {
+  const slides = renderBeeSlides(document.querySelector('#bee-slides'));
+
   const camera = new THREE.PerspectiveCamera(10, window.innerWidth / window.innerHeight, 0.1, 1000);
   camera.position.z = 13;
   const scene = new THREE.Scene();
@@ -22,13 +25,21 @@ if (root && stage) {
 
   let bee = null;
   let mixer = null;
-  let lastSection = '';
-  const positions = [
-    { id: 'bee-banner', position: { x: 0, y: -1, z: 0 }, rotation: { x: 0, y: 1.5, z: 0 } },
-    { id: 'bee-intro', position: { x: 1, y: -1, z: -5 }, rotation: { x: 0.5, y: -0.5, z: 0 } },
-    { id: 'bee-description', position: { x: -1, y: -1, z: -5 }, rotation: { x: 0, y: 0.5, z: 0 } },
-    { id: 'bee-contact', position: { x: 0.8, y: -1, z: 0 }, rotation: { x: 0.3, y: -0.5, z: 0 } },
+  let lastIndex = -1;
+  // Where the bee sits while each slide is on screen; the list repeats if more
+  // slides are added, so appending content never needs a new pose. A phone is
+  // too narrow for the bee to sit beside the text, so it moves behind it there.
+  const WIDE_POSES = [
+    { position: { x: 1.7, y: -0.7, z: -2.5 }, rotation: { x: 0.25, y: -0.6, z: 0 } },
+    { position: { x: 1.9, y: -1.1, z: -5 }, rotation: { x: 0.4, y: -0.4, z: 0 } },
+    { position: { x: 1.6, y: -0.45, z: -3.5 }, rotation: { x: 0.3, y: 0.55, z: 0 } },
   ];
+  const NARROW_POSES = [
+    { position: { x: 0.2, y: -0.15, z: -3 }, rotation: { x: 0.3, y: -0.2, z: 0 } },
+    { position: { x: -0.2, y: -0.4, z: -4 }, rotation: { x: 0.35, y: 0.3, z: 0 } },
+    { position: { x: 0.15, y: -0.25, z: -3.5 }, rotation: { x: 0.25, y: -0.35, z: 0 } },
+  ];
+  const poses = () => (camera.aspect < 0.9 ? NARROW_POSES : WIDE_POSES);
 
   const loader = new GLTFLoader();
   loader.load(beeModelUrl, (gltf) => {
@@ -41,18 +52,27 @@ if (root && stage) {
     updateBeePosition(true);
   }, undefined, (error) => console.error('[bee] Could not load 3D model:', error));
 
+  /** Index of the slide currently in the middle band of the viewport, or -1. */
+  function activeSlideIndex() {
+    const enter = window.innerHeight * 0.55;
+    const leave = window.innerHeight * 0.25;
+    let index = -1;
+    slides.forEach((section, i) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= enter && rect.bottom > leave) index = i;
+    });
+    return index;
+  }
+
   function updateBeePosition(immediate = false) {
     if (!bee) return;
-    const active = positions.find((item) => {
-      const el = document.getElementById(item.id);
-      if (!el) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.top <= window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.25;
-    });
-    if (!active || active.id === lastSection) return;
-    lastSection = active.id;
-    gsap.to(bee.position, { ...active.position, duration: immediate ? 0 : 2.2, ease: 'power2.out', overwrite: true });
-    gsap.to(bee.rotation, { ...active.rotation, duration: immediate ? 0 : 2.2, ease: 'power2.out', overwrite: true });
+    const index = activeSlideIndex();
+    if (index < 0 || index === lastIndex) return;
+    lastIndex = index;
+    const list = poses();
+    const pose = list[index % list.length];
+    gsap.to(bee.position, { ...pose.position, duration: immediate ? 0 : 2.2, ease: 'power2.out', overwrite: true });
+    gsap.to(bee.rotation, { ...pose.rotation, duration: immediate ? 0 : 2.2, ease: 'power2.out', overwrite: true });
   }
 
   const clock = new THREE.Clock();
@@ -77,15 +97,18 @@ if (root && stage) {
     }
   }
 
+  /** One pass of the scroll-dependent state, also used on load and on resize. */
+  function sync() {
+    updateBeePosition();
+    setActive(root.getBoundingClientRect().top < window.innerHeight * 0.75);
+  }
+
   let scrollTick = false;
   window.addEventListener('scroll', () => {
     if (scrollTick) return;
     scrollTick = true;
     requestAnimationFrame(() => {
-      updateBeePosition();
-      const rect = root.getBoundingClientRect();
-      const active = rect.top < window.innerHeight * 0.75;
-      setActive(active);
+      sync();
       scrollTick = false;
     });
   }, { passive: true });
@@ -94,6 +117,9 @@ if (root && stage) {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    // A change of shape can move the bee to the other pose list.
+    lastIndex = -1;
+    sync();
   });
 
   document.querySelector('#back-to-start')?.addEventListener('click', (event) => {
@@ -102,7 +128,7 @@ if (root && stage) {
   });
 
   // Start hidden until the reader reaches the second chapter.
-  setActive(false);
+  sync();
   window.addEventListener('pagehide', () => {
     cancelAnimationFrame(frame);
     renderer.dispose();

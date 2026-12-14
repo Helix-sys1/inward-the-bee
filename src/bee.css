@@ -1,6 +1,4 @@
-@import url('https://fonts.cdnfonts.com/css/devil-breeze');
 @import url('https://fonts.cdnfonts.com/css/poppins');
-@import url('https://fonts.cdnfonts.com/css/bimbo');
 
 .bee-experience {
   position: relative;
@@ -9,7 +7,7 @@
   background-image: url('./assets/bee/bg.png'), repeating-linear-gradient(to right, transparent 0 500px, #73814b33 500px 501px);
   background-size: 100% auto, auto;
   color: #eef8ce;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
   overflow: clip;
 }
@@ -22,50 +20,132 @@
   align-items: center;
   z-index: 2;
 }
-.bee-content-fit {
-  width: min(1200px, 90vw);
+
+/* One slide per screen. Nothing here is allowed to overflow sideways: the text
+   column is capped in ch, and long words break instead of pushing the edge. */
+/* overflow: hidden keeps each slide's decorations inside that slide, so the
+   flower at the bottom of one slide does not bleed into the top of the next. */
+.bee-slide { padding: clamp(5rem, 12vh, 9rem) 0; overflow: hidden; }
+.bee-slide__inner {
+  width: min(1120px, 88vw);
   margin: auto;
-  min-height: 100vh;
   position: relative;
-  padding-block: 10em;
-}
-.bee-title {
-  color: #d1ff48;
-  font-size: clamp(3rem, 11vw, 11em);
-  font-family: 'devil breeze', sans-serif;
-  font-weight: bold;
-  position: relative;
-  text-align: center;
-  z-index: 2;
-}
-.bee-title::before {
-  content: attr(data-before);
-  position: absolute;
-  top: .5em;
-  inset: .66em 0 0;
-  z-index: -1;
-  color: #445022;
-}
-.bee-decorate { position: absolute; pointer-events: none; z-index: 1; }
-.bee-scroll-note {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  letter-spacing: .25em;
-  font-size: 10px;
   z-index: 3;
+  overflow-wrap: break-word;
 }
-#bee-intro .bee-content-fit { display: flex; gap: 10%; justify-content: space-between; align-items: center; }
-.bee-number { font-family: 'devil breeze', sans-serif; font-size: clamp(5rem, 15vw, 15em); font-weight: bold; line-height: 1; }
-.bee-description { max-width: 680px; position: relative; z-index: 3; }
-.bee-description p { color: #d7dfb9; line-height: 1.9; margin-top: 1.2em; max-width: 58ch; }
-.bee-heading { font-family: 'devil breeze', sans-serif; font-size: clamp(2rem, 5vw, 5em); font-weight: bold; line-height: 1.05; }
-#bee-description .bee-content-fit { padding-right: 25%; }
-#bee-description .bee-number { font-size: clamp(4rem, 8vw, 8em); }
-.bee-leaf-last { width: min(70vw, 900px); bottom: 0; right: 0; z-index: 1; }
-.bee-contact-content { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-.bee-back-to-top { display: inline-block; margin-top: 2.5rem; color: #d1ff48; text-decoration: none; letter-spacing: .16em; border-bottom: 1px solid currentColor; padding-bottom: .5rem; }
+.bee-slide__eyebrow {
+  margin: 0 0 1.1rem;
+  font-size: clamp(0.68rem, 1vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d1ff48;
+}
+.bee-slide__title {
+  margin: 0;
+  max-width: 26ch;
+  font-size: clamp(1.85rem, 4.2vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.14;
+  color: #f4ffd8;
+  text-wrap: balance;
+}
+.bee-slide__subtitle {
+  margin: 1rem 0 0;
+  max-width: 34ch;
+  font-size: clamp(1.05rem, 1.9vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: #d1ff48;
+}
+.bee-slide__text {
+  margin: 1.5rem 0 0;
+  max-width: 56ch;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.75;
+  color: #d7dfb9;
+}
+.bee-slide__points {
+  margin: 2.2rem 0 0;
+  padding: 0;
+  max-width: 64ch;
+  list-style: none;
+  counter-reset: point;
+  display: grid;
+  gap: 1.2rem;
+}
+.bee-slide__points li {
+  counter-increment: point;
+  position: relative;
+  padding-left: 2.4rem;
+}
+.bee-slide__points li::before {
+  content: counter(point) '.';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 700;
+  color: #d1ff48;
+}
+.bee-slide__point-label {
+  display: block;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #f4ffd8;
+}
+.bee-slide__point-text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.08rem);
+  line-height: 1.7;
+  color: #c9d3a6;
+}
+.bee-slide__figure {
+  margin: 2.6rem 0 0;
+  padding-top: 1.4rem;
+  max-width: 64ch;
+  border-top: 1px solid #445022;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.2rem;
+}
+.bee-slide__figure-value {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #d1ff48;
+}
+.bee-slide__figure-label {
+  flex: 1 1 18ch;
+  font-size: clamp(0.88rem, 1.15vw, 1rem);
+  line-height: 1.6;
+  color: #c9d3a6;
+}
+
+.bee-decorate { position: absolute; pointer-events: none; z-index: 1; }
+.bee-decorate--flower { width: min(40vw, 460px); right: -3vw; bottom: -3vw; }
+.bee-decorate--leaf { width: min(24vw, 280px); left: -4vw; bottom: -2vw; }
+.bee-decorate--leaf1 { width: min(44vw, 540px); right: -4vw; bottom: -6vw; }
+
+.bee-footer {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0 0 4rem;
+  text-align: center;
+}
+.bee-back-to-top {
+  display: inline-block;
+  color: #d1ff48;
+  text-decoration: none;
+  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.5rem;
+}
+
 .bee-stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s ease; }
 .bee-stage canvas { display: block; width: 100%; height: 100%; }
 body.is-bee-active .note,
@@ -79,20 +159,34 @@ body.is-bee-active .brand,
 body.is-bee-active #sound-toggle,
 body.is-bee-active #scroll-hint { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s ease; }
 body.is-bee-active .bee-stage { opacity: 1; visibility: visible; }
+
 @media (max-width: 767px) {
-  #bee-intro .bee-content-fit { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2rem; }
-  #bee-description .bee-content-fit { padding-right: 5vw; }
-  .bee-section .bee-content-fit { padding-block: 7em; }
-  .bee-number { font-size: 5em; }
-  .bee-description { max-width: 100%; }
-  .bee-leaf-last { width: 90vw; }
+  .bee-slide { padding: 6rem 0 5rem; }
+  .bee-slide__inner { width: min(1120px, 90vw); }
+  .bee-slide__title { max-width: 100%; }
+  .bee-slide__subtitle,
+  .bee-slide__text,
+  .bee-slide__points,
+  .bee-slide__figure { max-width: 100%; }
+  .bee-slide__points li { padding-left: 2rem; }
+  /* On a phone the bee sits behind the text, so a soft dark wash keeps the
+     copy readable where the model is bright. Invisible on desktop. */
+  .bee-slide__inner::before {
+    content: '';
+    position: absolute;
+    inset: -1.4rem -1rem;
+    z-index: -1;
+    border-radius: 10px;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 15% 40%, rgba(14, 18, 10, 0.72), rgba(14, 18, 10, 0.38) 62%, rgba(14, 18, 10, 0) 100%);
+  }
+  /* Keep the decorations decorative: smaller and softer so they never compete
+     with the text on a narrow screen. */
+  .bee-decorate--flower { width: 58vw; opacity: 0.5; }
+  .bee-decorate--leaf { width: 42vw; opacity: 0.45; }
+  .bee-decorate--leaf1 { width: 72vw; opacity: 0.45; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .bee-stage { transition: none; }
 }
-.bee-contact-table { width: min(800px, 90vw); padding-top: 2em; font-size: clamp(1rem, 2vw, 2em); margin: auto; border-collapse: collapse; }
-.bee-contact-table td { padding: .5em .35em; border-bottom: 1px dashed #445022; }
-.bee-contact-table td:first-child { text-align: left; font-weight: 500; }
-.bee-contact-table td:last-child { text-align: right; font-weight: 200; }
-.bee-contact-table a { color: #d1ff48; }
-.bee-sign { font-family: 'Bimbo', sans-serif; font-size: clamp(2rem, 8vw, 8em); margin-top: .35em; }

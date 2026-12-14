@@ -44,8 +44,8 @@
   border-radius: 0 12px 12px 0;
   background: rgba(7, 4, 5, 0.76);
   backdrop-filter: blur(7px);
-  font-size: clamp(1.5rem, 2.1vw, 2.1rem);
-  line-height: 1.3;
+  font-size: clamp(1.7rem, 2.4vw, 2.4rem);
+  line-height: 1.28;
   font-weight: 500;
   letter-spacing: 0.005em;
   color: #f8efe9;
@@ -56,22 +56,30 @@
   margin-top: 0.55rem;
   border-left-color: rgba(255, 213, 190, 0.95);
   background: rgba(12, 6, 8, 0.85);
-  font-size: clamp(1.6rem, 2.3vw, 2.3rem);
+  font-size: clamp(1.85rem, 2.6vw, 2.6rem);
   font-weight: 600;
-  line-height: 1.28;
+  line-height: 1.24;
   color: #fff6f0;
 }
 
+/* One line at a time: the closing line replaces the last stop's own line. */
+.med-narration__closing { display: none; }
+.med-narration.is-closing .med-narration__line { display: none; }
+.med-narration.is-closing .med-narration__closing { display: block; }
+
 @media (max-width: 767px) {
-  /* A phone has no side margin: the joint fills the width. The line goes in
-     the space below it, on a solid panel so no bone shows through the words. */
+  /* A phone has no side margin: the joint fills the width. The 3D frame is
+     shortened so there is a band of black at the bottom, and the line lives
+     there, clear of the bone. */
+  .med-experience .med-stage { bottom: 108px; }
+
   .med-narration {
     left: 12px;
     right: 12px;
     width: auto;
     top: auto;
     translate: none;
-    bottom: clamp(4rem, 9vh, 6rem);
+    bottom: 18px;
   }
   .med-narration__line,
   .med-narration__closing {

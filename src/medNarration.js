@@ -1,5 +1,8 @@
 import './medNarration.css';
 
+/** How long the last stop's own line holds before the closing line takes over. */
+const CLOSING_AFTER = 4200;
+
 /**
  * The spoken lines for the joint sequence, in their own fixed layer.
  *
@@ -42,13 +45,14 @@ export function renderNarrationLayer(host, slides) {
       item.append(line);
     }
     layer.append(item);
-    return { id: entry.id, element: item, section: null };
+    return { id: entry.id, element: item, section: null, hasBoth: Boolean(entry.narration && entry.closing) };
   });
 
   host.append(layer);
 
   let current = null;
   let queued = false;
+  let swap = null;
 
   const pick = () => {
     const height = window.innerHeight;
@@ -78,8 +82,18 @@ export function renderNarrationLayer(host, slides) {
     const id = next?.id ?? null;
     if (id === current) return;
     current = id;
-    for (const item of items) item.element.classList.toggle('is-current', item.id === current);
+    clearTimeout(swap);
+    for (const item of items) {
+      item.element.classList.toggle('is-current', item.id === current);
+      item.element.classList.remove('is-closing');
+    }
     layer.classList.toggle('is-shown', current !== null);
+    // One line at a time: on the last stop the closing line takes over from
+    // the line before it instead of standing next to it.
+    const active = items.find((item) => item.id === current);
+    if (active?.hasBoth) {
+      swap = window.setTimeout(() => active.element.classList.add('is-closing'), CLOSING_AFTER);
+    }
   };
 
   const schedule = () => {

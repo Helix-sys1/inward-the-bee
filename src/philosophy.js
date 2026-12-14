@@ -175,7 +175,7 @@ function initPhilosophy() {
     group.rotation.z = dimension.tilt;
 
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(dimension.radius, 0.007, 6, 200),
+      new THREE.TorusGeometry(dimension.radius, 0.011, 6, 200),
       new THREE.MeshBasicMaterial({
         color: dimension.color,
         transparent: true,
@@ -196,7 +196,7 @@ function initPhilosophy() {
       blending: THREE.AdditiveBlending,
     }));
     node.position.set(dimension.radius, 0, 0);
-    node.scale.setScalar(0.3);
+    node.scale.setScalar(0.42);
     group.add(node);
 
     scene.add(group);
@@ -313,7 +313,7 @@ function initPhilosophy() {
     figure.position.y = -1.5 * rise;
     core.position.y = CORE.y * FIGURE_SCALE - 1.5 * rise;
     halo.position.y = core.position.y;
-    lattice.material.opacity = 0.05 + 0.4 * (1 - smoothstep(0.25, 1.1, step));
+    lattice.material.opacity = 0.05 + 0.5 * (1 - smoothstep(0.25, 1.1, step));
 
     // Warm light gathers on the person as the framing recedes.
     const dignity = smoothstep(0.95, 1.7, step);
@@ -327,9 +327,9 @@ function initPhilosophy() {
       const orbit = orbits[i];
       orbit.group.rotation.y += delta * orbit.speed * motion * (0.35 + whole);
       orbit.group.scale.setScalar(0.9 + 0.1 * whole);
-      orbit.ring.material.opacity = whole * (0.36 - i * 0.03);
+      orbit.ring.material.opacity = whole * (0.55 - i * 0.04);
       orbit.node.material.opacity = whole * 0.85;
-      orbit.node.scale.setScalar(0.3 * (0.6 + 0.4 * whole));
+      orbit.node.scale.setScalar(0.42 * (0.6 + 0.4 * whole));
     }
 
     figure.rotation.y = Math.sin(time * 0.12) * 0.12 * motion;

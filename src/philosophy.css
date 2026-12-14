@@ -1,0 +1,204 @@
+/* Philosophy chapter: the second 3D world, after the bee.
+   Same idea as the Bee chapter (one full-screen slide per scroll step, a fixed
+   canvas behind the text), a different place: near-black space, cool light,
+   and a serif voice for the argument. */
+
+.philosophy-experience {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 85% at 50% 0%, #0b1324 0%, #060810 48%, #04050a 100%);
+  color: #e9eefb;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  overflow: clip;
+}
+
+.philosophy-section {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+
+.philosophy-slide {
+  padding: clamp(5rem, 12vh, 9rem) 0;
+  overflow: hidden;
+}
+.philosophy-slide__inner {
+  width: min(1080px, 88vw);
+  margin: auto;
+  position: relative;
+  z-index: 3;
+  overflow-wrap: break-word;
+}
+.philosophy-slide__eyebrow {
+  margin: 0 0 1.2rem;
+  font-size: clamp(0.68rem, 1vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8fb3ff;
+}
+.philosophy-slide__title {
+  margin: 0;
+  max-width: 24ch;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  font-size: clamp(2rem, 4.6vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: #f6f1e6;
+  text-wrap: balance;
+}
+.philosophy-slide__subtitle {
+  margin: 1.1rem 0 0;
+  max-width: 34ch;
+  font-size: clamp(1rem, 1.7vw, 1.4rem);
+  font-weight: 300;
+  line-height: 1.45;
+  color: #b9c9ea;
+}
+.philosophy-slide__text {
+  margin: 1.6rem 0 0;
+  max-width: 54ch;
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  font-weight: 300;
+  line-height: 1.8;
+  color: #c3cde3;
+}
+.philosophy-slide__points {
+  margin: 2.2rem 0 0;
+  padding: 0;
+  max-width: 62ch;
+  list-style: none;
+  counter-reset: point;
+  display: grid;
+  gap: 1.2rem;
+}
+.philosophy-slide__points li {
+  counter-increment: point;
+  position: relative;
+  padding-left: 2.4rem;
+}
+.philosophy-slide__points li::before {
+  content: counter(point, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: #8fb3ff;
+}
+.philosophy-slide__point-label {
+  display: block;
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.5;
+  color: #f1ecdf;
+}
+.philosophy-slide__point-text {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+  font-weight: 300;
+  line-height: 1.7;
+  color: #b8c4dc;
+}
+
+/* One line held larger than the rest: the sentence the chapter is built to. */
+.philosophy-slide__quote {
+  margin: 2.4rem 0 0;
+  padding: 1.6rem 0 0 1.6rem;
+  max-width: 34ch;
+  border-left: 1px solid rgba(143, 179, 255, 0.45);
+}
+.philosophy-slide__quote-text {
+  margin: 0;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: #ffd7a6;
+  text-wrap: balance;
+}
+.philosophy-slide__quote-source {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-style: normal;
+  color: #8fb3ff;
+}
+
+.philosophy-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+.philosophy-stage canvas { display: block; width: 100%; height: 100%; }
+
+/* The chapter is the last one on the page: it closes the journey. */
+.philosophy-footer {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0 0 4rem;
+  text-align: center;
+}
+.philosophy-back-to-top {
+  display: inline-block;
+  color: #8fb3ff;
+  text-decoration: none;
+  letter-spacing: 0.16em;
+  font-size: 0.78rem;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.5rem;
+}
+
+/* While this chapter is on screen, the inward journey and its overlays step
+   aside: the same list the Bee chapter hides. */
+body.is-philosophy-active .note,
+body.is-philosophy-active .scale,
+body.is-philosophy-active .captions,
+body.is-philosophy-active .hotspots,
+body.is-philosophy-active .fact,
+body.is-philosophy-active .debug-hud,
+body.is-philosophy-active #webgl,
+body.is-philosophy-active .brand,
+body.is-philosophy-active #sound-toggle,
+body.is-philosophy-active #scroll-hint { opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0.5s ease; }
+body.is-philosophy-active .philosophy-stage { opacity: 1; visibility: visible; }
+
+@media (max-width: 767px) {
+  .philosophy-slide { padding: 6rem 0 5rem; }
+  .philosophy-slide__inner { width: min(1080px, 90vw); }
+  .philosophy-slide__title { max-width: 100%; }
+  .philosophy-slide__subtitle,
+  .philosophy-slide__text,
+  .philosophy-slide__points,
+  .philosophy-slide__quote { max-width: 100%; }
+  .philosophy-slide__points li { padding-left: 2rem; }
+  /* The figure sits behind the copy on a phone, so a soft wash keeps it legible. */
+  .philosophy-slide__inner::before {
+    content: '';
+    position: absolute;
+    inset: -1.6rem -1rem;
+    z-index: -1;
+    border-radius: 10px;
+    pointer-events: none;
+    background: radial-gradient(125% 95% at 20% 40%, rgba(4, 6, 14, 0.86), rgba(4, 6, 14, 0.55) 60%, rgba(4, 6, 14, 0) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .philosophy-stage { transition: none; }
+}

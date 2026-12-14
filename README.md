@@ -14,8 +14,9 @@ A 3D scroll journey into the human body. Starting on the surface of the skin, th
 
 1. **Inward** — the original journey through skin, dermis, blood vessel, cell, nucleus and DNA.
 2. **The Bee** — the original animated GLB bee model, repositioned as the second chapter.
+3. **Philosophy** — a second 3D world after the bee: a figure of light standing inside a corridor of thresholds, with the camera moving through it on the scroll.
 
-The Bee chapter is a slide deck driven by data: `src/content/bee-slides.js` holds one object per slide, in order. Appending an object adds a slide; the layout, the scroll and the bee need no changes.
+Both chapters are slide decks driven by data: `src/content/bee-slides.js` and `src/content/philosophy-slides.js` each hold one object per slide, in order. Appending an object adds a slide; the layout, the scroll and the 3D need no changes.
 
 ## The Inward journey
 

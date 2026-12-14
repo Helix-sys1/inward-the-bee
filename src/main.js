@@ -1,4 +1,5 @@
 import './bee.js';
+import './philosophy.js';
 import './styles.css';
 import * as THREE from 'three';
 import WebGL from 'three/addons/capabilities/WebGL.js';
@@ -174,7 +175,7 @@ function boot() {
     }
     // Pause the first WebGL scene while the Bee chapter is on screen. This
     // keeps the two independent 3D renderers from competing for the GPU.
-    if (!document.body.classList.contains('is-bee-active')) {
+    if (!document.body.classList.contains('is-bee-active') && !document.body.classList.contains('is-philosophy-active')) {
       renderer.info.reset();
       // Full motion uses the real clock (the vessel's heartbeat stays in step
       // with the audio); reduced motion a slowed one (its pulse is off anyway).

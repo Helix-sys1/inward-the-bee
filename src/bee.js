@@ -100,7 +100,10 @@ if (root && stage) {
   /** One pass of the scroll-dependent state, also used on load and on resize. */
   function sync() {
     updateBeePosition();
-    setActive(root.getBoundingClientRect().top < window.innerHeight * 0.75);
+    // Active only while its own chapter is on screen: the Philosophy chapter
+    // that follows has its own stage, and the bee must hand over to it.
+    const rect = root.getBoundingClientRect();
+    setActive(rect.top < window.innerHeight * 0.75 && rect.bottom > window.innerHeight * 0.25);
   }
 
   let scrollTick = false;

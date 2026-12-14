@@ -50,9 +50,9 @@
 
 .journey-copy__ref {
   margin: 0;
-  font-size: 0.66rem;
-  line-height: 1.45;
-  color: rgba(244, 233, 230, 0.6);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: rgba(244, 233, 230, 0.7);
   overflow-wrap: anywhere;
 }
 
@@ -73,7 +73,7 @@
   }
   .journey-copy__title { font-size: 1.2rem; margin-bottom: 8px; }
   .journey-copy__text { font-size: 0.95rem; line-height: 1.5; }
-  .journey-copy__ref { font-size: 0.6rem; }
+  .journey-copy__ref { font-size: 0.74rem; }
 }
 
 /* In version B the medical chapter keeps its joint sequence and its stop

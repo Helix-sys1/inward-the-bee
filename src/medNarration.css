@@ -1,0 +1,84 @@
+/* The spoken line at each stop of the joint sequence.
+
+   It lives in its own fixed layer rather than inside the slide, because the
+   copy column sits over the middle of the joint on a phone, right where the
+   line is pointing: cartilage, joint space, osteoclasts. Down here it sits
+   below the anatomy on both screens, and only the line for the stop under the
+   middle of the screen is on. */
+
+.med-narration-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.med-narration-layer.is-shown { opacity: 1; }
+
+.med-narration {
+  position: absolute;
+  left: clamp(1.25rem, 2.6vw, 3.4rem);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(20rem, 21vw);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.32s ease, transform 0.32s ease, visibility 0s linear 0.32s;
+}
+
+.med-narration.is-current {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.med-narration__line,
+.med-narration__closing {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid rgba(255, 157, 122, 0.85);
+  border-radius: 0 12px 12px 0;
+  background: rgba(7, 4, 5, 0.76);
+  backdrop-filter: blur(7px);
+  font-size: clamp(1.4rem, 1.95vw, 2rem);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: #f8efe9;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.75);
+}
+
+.med-narration__closing {
+  margin-top: 0.55rem;
+  border-left-color: rgba(255, 213, 190, 0.95);
+  background: rgba(12, 6, 8, 0.85);
+  font-size: clamp(1.5rem, 2.15vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.28;
+  color: #fff6f0;
+}
+
+@media (max-width: 767px) {
+  /* A phone has no side margin: the joint fills the width. The line goes in
+     the space below it, on a solid panel so no bone shows through the words. */
+  .med-narration {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    top: auto;
+    translate: none;
+    bottom: clamp(4rem, 9vh, 6rem);
+  }
+  .med-narration__line,
+  .med-narration__closing {
+    padding: 0.6rem 0.85rem;
+    font-size: 1.22rem;
+    line-height: 1.34;
+    background: rgba(5, 3, 4, 0.95);
+  }
+  .med-narration__closing { font-size: 1.3rem; }
+}

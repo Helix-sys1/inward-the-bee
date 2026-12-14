@@ -1,3 +1,4 @@
+import { renderNarrationLayer } from './medNarration.js';
 import {
   MED_MODEL_CREDIT,
   MED_REFERENCES,
@@ -32,7 +33,7 @@ export function renderMedSlides(host, slides = MED_SLIDES) {
   if (!host) return [];
   host.textContent = '';
 
-  return slides.map((slide, index) => {
+  const sections = slides.map((slide, index) => {
     const section = element('section', 'med-section med-slide');
     section.id = `med-slide-${slide.id || index + 1}`;
     section.setAttribute('aria-label', `Slide ${index + 1} of ${slides.length}`);
@@ -73,9 +74,9 @@ export function renderMedSlides(host, slides = MED_SLIDES) {
 
     if (slide.after) inner.append(element('p', 'med-slide__text med-slide__after', slide.after));
 
-    // The line read aloud while the camera holds on this beat.
-    if (slide.narration) inner.append(element('p', 'med-slide__narration', slide.narration));
-    if (slide.closing) inner.append(element('p', 'med-slide__closing', slide.closing));
+    // The line read aloud while the camera holds on this beat goes in its own
+    // fixed layer, below the joint (see medNarration.js), not in the copy
+    // column that sits over the anatomy on a phone.
 
     // The slide's own reference, small and quiet, under the copy.
     if (SHOW_SLIDE_REFERENCES && slide.refs?.length) {
@@ -112,4 +113,9 @@ export function renderMedSlides(host, slides = MED_SLIDES) {
     host.append(section);
     return section;
   });
+
+  // One line at a time, in its own layer at the bottom of the frame.
+  renderNarrationLayer(document.body, slides);
+
+  return sections;
 }

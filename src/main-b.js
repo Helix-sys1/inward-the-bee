@@ -7,6 +7,7 @@ import WebGL from 'three/addons/capabilities/WebGL.js';
 import { gsap } from 'gsap';
 import { SceneManager } from './core/SceneManager.js';
 import { ScrollDirector } from './core/ScrollDirector.js';
+import { ScrollSnap } from './core/scrollSnap.js';
 import { createQuality, detectTier } from './core/quality.js';
 import { ResolutionGovernor } from './core/resolution.js';
 import { JOURNEY, SCROLL_VH_PER_UNIT } from './core/journey.js';
@@ -73,6 +74,16 @@ function boot() {
       if (governor) governor.paused = phase === 'rewind';
       hint?.classList.toggle('is-hidden', progress > 0.01);
     },
+  });
+
+  // Every chapter after the journey holds a beat at each of its stops. Without
+  // this the reader can come to rest between two of them, half-way through a
+  // beat, which reads as a hang.
+  const snap = new ScrollSnap({
+    lenis: director.lenis,
+    chapters: ['#med-experience', '#bee-experience', '#philosophy-experience'],
+    stopSelector: '.med-slide, .bee-slide, .philosophy-slide',
+    reducedMotion: () => quality.reducedMotion,
   });
 
   // prefers-reduced-motion, followed live if the reader changes it: no scroll

@@ -148,6 +148,16 @@
   border-top: 1px solid rgba(255, 157, 122, 0.28);
   max-width: 48ch;
 }
+/* The small reference line under each of his slides. */
+.med-slide__ref {
+  margin: 1.1rem 0 0;
+  max-width: 52ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 300;
+  color: #b09a90;
+}
+
 .med-slide__source {
   margin: 1.6rem 0 0;
   font-size: 0.74rem;
@@ -311,46 +321,4 @@ body.is-med-active .med-stage { opacity: 1; visibility: visible; }
 @media (prefers-reduced-motion: reduce) {
   .med-stage { transition: none; }
   .med-label { transition: none; }
-}
-
-/* The line read aloud at each stop of the joint sequence: big enough to read
-   at a glance from the back of a room, on a scrim so it holds over bone,
-   cartilage and the dark background alike. */
-.med-slide__narration,
-.med-slide__closing {
-  position: relative;
-  margin: 1.2rem 0 0;
-  max-width: 26ch;
-  padding: 0.6rem 0.95rem;
-  border-left: 3px solid rgba(255, 157, 122, 0.85);
-  border-radius: 0 12px 12px 0;
-  background: rgba(7, 4, 5, 0.72);
-  backdrop-filter: blur(7px);
-  font-size: clamp(1.12rem, 1.55vw, 1.35rem);
-  line-height: 1.42;
-  font-weight: 500;
-  letter-spacing: 0.005em;
-  color: #f8efe9;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.75);
-}
-
-.med-slide__closing {
-  margin-top: 0.9rem;
-  border-left-color: rgba(255, 213, 190, 0.95);
-  background: rgba(12, 6, 8, 0.82);
-  font-size: clamp(1.18rem, 1.7vw, 1.5rem);
-  font-weight: 600;
-  color: #fff6f0;
-}
-
-@media (max-width: 767px) {
-  .med-slide__narration,
-  .med-slide__closing {
-    max-width: 100%;
-    margin-top: 0.9rem;
-    padding: 0.55rem 0.8rem;
-    font-size: 1.08rem;
-    line-height: 1.38;
-  }
-  .med-slide__closing { font-size: 1.16rem; }
 }

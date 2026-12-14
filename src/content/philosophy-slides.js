@@ -33,7 +33,9 @@ export const PHILOSOPHY_SLIDES = [
       'Understanding patients requires looking beyond physical symptoms.',
     ],
     source: 'Source: Cassell, E. J. (1982)',
-    references: ['Cassell 1982'],
+    references: [
+      'Cassell, E. J. (1982). The nature of suffering and the goals of medicine. The New England Journal of Medicine, 306(11), 639-645. https://doi.org/10.1056/NEJM198203183061104',
+    ],
   },
   {
     id: 'human-dignity',
@@ -46,7 +48,9 @@ export const PHILOSOPHY_SLIDES = [
       'Medical treatment should consider patient preferences and experiences.',
     ],
     source: 'Source: World Medical Association (2017).',
-    references: ['WMA 2017'],
+    references: [
+      "World Medical Association. (2017). Declaration of Geneva: The Physician's Pledge. https://www.wma.net/policy-types/declaration-of-geneva/",
+    ],
   },
   {
     id: 'holistic-care',
@@ -64,6 +68,8 @@ export const PHILOSOPHY_SLIDES = [
     ],
     after:
       "Application to Rheumatoid Arthritis: healthcare should consider not only the physical symptoms of RA, but also how the condition affects the patient's independence, relationships, emotional wellbeing and quality of life.",
-    references: ['WHO 2016'],
+    references: [
+      'World Health Organization. (2016). Framework on integrated people-centred health services: An overview. https://www.who.int/docs/default-source/integrated-health-services-(ihs)/csy/ipchs/ipchs_overview.pdf',
+    ],
   },
 ];

@@ -1,14 +1,14 @@
 /* Philosophy chapter: the second 3D world, after the bee.
-   Same slide system and typography as the Bee chapter, a different place:
-   near-black space, cool light, and the person standing in the right of the
-   frame while the words keep the left column. */
+   Same slide system and typography as the Bee chapter, a different place: a
+   stone temple walked into as the page scrolls, in warm daylight. The words
+   keep the left column over a soft shadow, so they stay readable on stone. */
 
 .philosophy-experience {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(120% 85% at 50% 0%, #0b1324 0%, #060810 48%, #04050a 100%);
-  color: #e9eefb;
+    radial-gradient(120% 85% at 50% 0%, #2b2318 0%, #1b1610 52%, #14110c 100%);
+  color: #f2e9da;
   font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 14px;
   overflow: clip;
@@ -36,13 +36,24 @@
   z-index: 3;
   overflow-wrap: break-word;
 }
+/* A soft shadow behind the copy, so the words read on lit stone as they do on
+   a dark page. It only darkens what is behind the text column. */
+.philosophy-slide__inner::before {
+  content: '';
+  position: absolute;
+  inset: -2rem -2.4rem;
+  z-index: -1;
+  border-radius: 14px;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 22% 45%, rgba(26, 20, 13, 0.78), rgba(26, 20, 13, 0.5) 58%, rgba(26, 20, 13, 0) 88%);
+}
 .philosophy-slide__eyebrow {
   margin: 0 0 1.1rem;
   font-size: clamp(0.68rem, 1vw, 0.8rem);
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #8fb3ff;
+  color: #e8c78a;
 }
 .philosophy-slide__title {
   margin: 0;
@@ -67,7 +78,7 @@
   font-size: clamp(0.92rem, 1.15vw, 1rem);
   font-weight: 300;
   line-height: 1.65;
-  color: #c3cde3;
+  color: #ece2d2;
 }
 .philosophy-slide__points {
   margin: 1.4rem 0 0;
@@ -89,7 +100,7 @@
   width: 6px;
   height: 6px;
   border-radius: 1px;
-  background: #8fb3ff;
+  background: #d9b06a;
 }
 .philosophy-slide__point-label {
   display: block;
@@ -103,14 +114,14 @@
   font-size: clamp(0.88rem, 1.1vw, 0.96rem);
   font-weight: 300;
   line-height: 1.6;
-  color: #b8c4dc;
+  color: #e0d6c6;
 }
 .philosophy-slide__point-label + .philosophy-slide__point-text { margin-top: 0.1rem; }
 /* The application line at the end of a slide, set off from the bullets. */
 .philosophy-slide__after {
   margin-top: 1.2rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(143, 179, 255, 0.28);
+  border-top: 1px solid rgba(216, 203, 180, 0.4);
   max-width: 48ch;
 }
 /* Long lists (the five dimensions) take two columns on a wide screen, so the
@@ -129,8 +140,8 @@
   font-size: 0.74rem;
   font-weight: 300;
   letter-spacing: 0.04em;
-  color: #9fb0cc;
-  text-shadow: 0 1px 3px rgba(3, 5, 12, 0.9);
+  color: #ddd1bb;
+  text-shadow: 0 1px 3px rgba(20, 15, 10, 0.85);
 }
 
 .philosophy-stage {
@@ -154,7 +165,7 @@
 }
 .philosophy-back-to-top {
   display: inline-block;
-  color: #8fb3ff;
+  color: #e8c78a;
   text-decoration: none;
   letter-spacing: 0.16em;
   font-size: 0.78rem;
@@ -184,15 +195,10 @@ body.is-philosophy-active .philosophy-stage { opacity: 1; visibility: visible; }
   .philosophy-slide__text,
   .philosophy-slide__points,
   .philosophy-slide__after { max-width: 100%; }
-  /* The figure sits behind the copy on a phone, so a soft wash keeps it legible. */
+  /* On a phone the copy covers most of the frame, so its shadow is deeper. */
   .philosophy-slide__inner::before {
-    content: '';
-    position: absolute;
-    inset: -1.6rem -1rem;
-    z-index: -1;
-    border-radius: 10px;
-    pointer-events: none;
-    background: radial-gradient(120% 100% at 22% 42%, rgba(4, 6, 14, 0.84), rgba(4, 6, 14, 0.46) 55%, rgba(4, 6, 14, 0) 82%);
+    inset: -1.4rem -1rem;
+    background: radial-gradient(120% 100% at 22% 42%, rgba(24, 18, 12, 0.86), rgba(24, 18, 12, 0.55) 58%, rgba(24, 18, 12, 0) 86%);
   }
 }
 

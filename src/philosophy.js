@@ -5,41 +5,82 @@ import './philosophy.css';
 const root = document.querySelector('#philosophy-experience');
 const stage = document.querySelector('#philosophy-stage');
 
-const smoothstep = (edge0, edge1, x) => {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-};
-
 function initPhilosophy() {
   if (!root || !stage) return;
 
   const slides = renderPhilosophySlides(document.querySelector('#philosophy-slides'));
 
-  const BG = 0x05060a;
-
-  /* ------------------------------------------------------------------ scene */
+  /* ---------------------------------------------------------------- renderer */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(BG, 13, 40);
+  const SKY = 0xe9dcc2;
+  scene.background = new THREE.Color(SKY);
+  scene.fog = new THREE.Fog(SKY, 14, 46);
 
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 140);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(BG, 1);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.02;
   stage.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1));
-
-  /** Soft radial sprite, used for the core, the halo and the orbit nodes. */
-  function glowTexture(inner, mid) {
+  /* ---------------------------------------------------------------- textures */
+  /* Everything is drawn here, in code: no image files, nothing to license. */
+  function stoneTexture(base, joint) {
     const size = 256;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = size;
     const ctx = canvas.getContext('2d');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, size, size);
+    // Grain: fine speckle, warmer and cooler, kept low so it reads as stone.
+    for (let i = 0; i < 5000; i += 1) {
+      const alpha = Math.random() * 0.07;
+      ctx.fillStyle = Math.random() > 0.5 ? `rgba(255, 248, 234, ${alpha})` : `rgba(64, 52, 40, ${alpha})`;
+      const s = Math.random() * 2 + 1;
+      ctx.fillRect(Math.random() * size, Math.random() * size, s, s);
+    }
+    // Bed joints: a course of blocks, so the wall reads as built, not painted.
+    if (joint) {
+      ctx.strokeStyle = joint;
+      ctx.lineWidth = 1.4;
+      const rows = 4;
+      for (let r = 1; r < rows; r += 1) {
+        const y = (size / rows) * r;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(size, y);
+        ctx.stroke();
+      }
+      for (let r = 0; r < rows; r += 1) {
+        const y0 = (size / rows) * r;
+        const offset = r % 2 === 0 ? 0 : size / 4;
+        for (let c = 0; c < 2; c += 1) {
+          const x = offset + (size / 2) * c;
+          ctx.beginPath();
+          ctx.moveTo(x, y0);
+          ctx.lineTo(x, y0 + size / rows);
+          ctx.stroke();
+        }
+      }
+    }
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return texture;
+  }
+
+  function lightTexture() {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d');
     const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    gradient.addColorStop(0, inner);
-    gradient.addColorStop(0.45, mid);
-    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(0, 'rgba(255, 244, 220, 0.95)');
+    gradient.addColorStop(0.5, 'rgba(255, 226, 178, 0.35)');
+    gradient.addColorStop(1, 'rgba(255, 220, 170, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
     const texture = new THREE.CanvasTexture(canvas);
@@ -47,205 +88,169 @@ function initPhilosophy() {
     return texture;
   }
 
-  /* The person: a standing human silhouette sampled as a point cloud out of a
-     handful of capsules. Nothing is loaded from a file. */
-  const BODY_PARTS = [
-    { a: [0, 1.52, 0.02], b: [0, 1.52, 0.02], r: 0.135 }, // head
-    { a: [0, 1.36, 0], b: [0, 1.38, 0], r: 0.05 }, // neck
-    { a: [0, 1.28, 0], b: [0, 0.86, 0], r: 0.19 }, // chest to waist
-    { a: [0, 0.86, 0], b: [0, 0.66, 0], r: 0.165 }, // hips
-    { a: [0.19, 1.24, 0], b: [0.33, 0.88, 0.02], r: 0.062 }, // upper arms
-    { a: [0.33, 0.88, 0.02], b: [0.39, 0.58, 0.06], r: 0.052 },
-    { a: [-0.19, 1.24, 0], b: [-0.33, 0.88, 0.02], r: 0.062 },
-    { a: [-0.33, 0.88, 0.02], b: [-0.39, 0.58, 0.06], r: 0.052 },
-    { a: [0.095, 0.66, 0], b: [0.115, 0.07, 0], r: 0.088 }, // legs
-    { a: [-0.095, 0.66, 0], b: [-0.115, 0.07, 0], r: 0.088 },
-  ];
-  const CORE = new THREE.Vector3(0, 1.02, 0);
-  const WARM = new THREE.Color(0xffd7a6);
-  const COOL = new THREE.Color(0x9cc2ff);
+  const floorMap = stoneTexture('#c9b89c', 'rgba(72, 58, 44, 0.22)');
+  floorMap.repeat.set(6, 14);
+  const wallMap = stoneTexture('#d3c4ab', 'rgba(78, 62, 46, 0.26)');
+  wallMap.repeat.set(2, 3);
+  const columnMap = stoneTexture('#d8c9b0', 'rgba(80, 64, 48, 0.18)');
+  columnMap.repeat.set(1, 2);
 
-  function buildFigure(count) {
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const point = new THREE.Vector3();
-    const colour = new THREE.Color();
-    for (let i = 0; i < count; i += 1) {
-      const part = BODY_PARTS[(Math.random() * BODY_PARTS.length) | 0];
-      const t = Math.random();
-      point.set(
-        part.a[0] + (part.b[0] - part.a[0]) * t,
-        part.a[1] + (part.b[1] - part.a[1]) * t,
-        part.a[2] + (part.b[2] - part.a[2]) * t,
-      );
-      let dx = 0;
-      let dy = 0;
-      let dz = 0;
-      do {
-        dx = Math.random() * 2 - 1;
-        dy = Math.random() * 2 - 1;
-        dz = Math.random() * 2 - 1;
-      } while (dx * dx + dy * dy + dz * dz > 1);
-      const shell = 0.55 + 0.45 * Math.cbrt(Math.random());
-      positions[i * 3] = point.x + dx * part.r * shell;
-      positions[i * 3 + 1] = point.y + dy * part.r * shell;
-      positions[i * 3 + 2] = point.z + dz * part.r * shell;
+  /* --------------------------------------------------------------- materials */
+  const stoneFloor = new THREE.MeshStandardMaterial({ map: floorMap, color: 0xffffff, roughness: 0.95, metalness: 0 });
+  const stoneWall = new THREE.MeshStandardMaterial({ map: wallMap, color: 0xffffff, roughness: 0.9, metalness: 0 });
+  const stoneColumn = new THREE.MeshStandardMaterial({ map: columnMap, color: 0xffffff, roughness: 0.88, metalness: 0 });
+  const stoneTrim = new THREE.MeshStandardMaterial({ color: 0xbfae93, roughness: 0.85, metalness: 0 });
+  const stoneCeiling = new THREE.MeshStandardMaterial({ color: 0x9c8d76, roughness: 0.95, metalness: 0 });
 
-      const closeness = 1 - Math.min(1, point.distanceTo(CORE) / 1.1);
-      colour.copy(COOL).lerp(WARM, closeness * closeness);
-      colors[i * 3] = colour.r;
-      colors[i * 3 + 1] = colour.g;
-      colors[i * 3 + 2] = colour.b;
+  /* ------------------------------------------------------------------ temple */
+  const temple = new THREE.Group();
+  scene.add(temple);
+
+  const box = (w, h, d, material, x, y, z) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    temple.add(mesh);
+    return mesh;
+  };
+
+  const AISLE = 2.75; // column line, either side
+  const COLUMN_H = 5.2;
+  const Z_FRONT = 20;
+  const Z_BACK = -8;
+  const COLUMN_Z = [17, 13, 9, 5, 1];
+
+  // Floor, from the entrance to the far wall.
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, Z_FRONT - Z_BACK + 4), stoneFloor);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0, (Z_FRONT + Z_BACK) / 2);
+  temple.add(floor);
+
+  // Ceiling: the roof over the walk, in shadow.
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(13, Z_FRONT - Z_BACK + 4), stoneCeiling);
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.set(0, COLUMN_H + 0.75, (Z_FRONT + Z_BACK) / 2);
+  temple.add(ceiling);
+
+  // Columns: base, shaft, capital.
+  for (const z of COLUMN_Z) {
+    for (const side of [-1, 1]) {
+      const x = side * AISLE;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, COLUMN_H, 16, 1), stoneColumn);
+      shaft.position.set(x, COLUMN_H / 2, z);
+      temple.add(shaft);
+      box(0.95, 0.22, 0.95, stoneTrim, x, 0.11, z); // base
+      box(0.9, 0.26, 0.9, stoneTrim, x, COLUMN_H - 0.13, z); // capital
     }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    return new THREE.Points(geometry, new THREE.PointsMaterial({
-      size: 0.019,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.92,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      sizeAttenuation: true,
-    }));
   }
 
-  const FIGURE_SCALE = 1.8;
-  const figure = buildFigure(9000);
-  figure.scale.setScalar(FIGURE_SCALE);
-  scene.add(figure);
+  // Architrave over each colonnade, and a cross beam at every column pair.
+  for (const side of [-1, 1]) {
+    box(0.62, 0.5, Z_FRONT - 1 - (Z_BACK + 1), stoneTrim, side * AISLE, COLUMN_H + 0.25, (Z_FRONT - 1 + Z_BACK + 1) / 2);
+  }
+  for (const z of COLUMN_Z) {
+    box(AISLE * 2 + 1.2, 0.34, 0.42, stoneCeiling, 0, COLUMN_H + 0.18, z);
+  }
 
-  const core = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTexture('rgba(255, 226, 180, 0.85)', 'rgba(255, 186, 120, 0.22)'),
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    opacity: 0.5,
-  }));
-  core.position.copy(CORE).multiplyScalar(FIGURE_SCALE);
-  core.scale.setScalar(1.7 * FIGURE_SCALE);
-  scene.add(core);
+  // Left wall: solid, in shade.
+  box(0.5, COLUMN_H + 0.75, Z_FRONT - Z_BACK, stoneWall, -4.9, (COLUMN_H + 0.75) / 2, (Z_FRONT + Z_BACK) / 2);
+  box(1.1, 0.3, Z_FRONT - Z_BACK, stoneTrim, -4.75, 0.15, (Z_FRONT + Z_BACK) / 2);
 
-  /* The case: graph paper behind the person and a clinical grid under its
-     feet. The person rises out of this and leaves it behind. */
-  const latticePoints = [];
-  const line = (x1, y1, z1, x2, y2, z2) => latticePoints.push(x1, y1, z1, x2, y2, z2);
-  const WALL_Z = -3.4;
-  for (let x = -7; x <= 7.001; x += 1) line(x, 0, WALL_Z, x, 5.2, WALL_Z);
-  for (let y = 0; y <= 5.201; y += 0.5) line(-7, y, WALL_Z, 7, y, WALL_Z);
-  for (let x = -10; x <= 10.001; x += 2) line(x, 0, -9, x, 0, 9);
-  for (let z = -9; z <= 9.001; z += 2) line(-10, 0, z, 10, 0, z);
-  const latticeGeometry = new THREE.BufferGeometry();
-  latticeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(latticePoints, 3));
-  const lattice = new THREE.LineSegments(latticeGeometry, new THREE.LineBasicMaterial({
-    color: 0x6f8cc9,
-    transparent: true,
-    opacity: 0.42,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  }));
-  scene.add(lattice);
+  // Right wall: panels with tall openings, so daylight comes in bands.
+  for (let z = Z_BACK + 1.1; z < Z_FRONT; z += 3.1) {
+    box(0.5, COLUMN_H + 0.75, 2.0, stoneWall, 4.9, (COLUMN_H + 0.75) / 2, z);
+  }
+  box(1.1, 0.3, Z_FRONT - Z_BACK, stoneTrim, 4.75, 0.15, (Z_FRONT + Z_BACK) / 2);
 
-  /* Warm light gathering on the person: dignity, as light rather than framing. */
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTexture('rgba(255, 214, 160, 0.9)', 'rgba(255, 176, 104, 0.25)'),
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    opacity: 0.2,
-  }));
-  halo.position.copy(CORE).multiplyScalar(FIGURE_SCALE);
-  halo.scale.setScalar(2 * FIGURE_SCALE);
-  scene.add(halo);
+  // Outside, beyond the openings: warm daylight, not a blue sky.
+  const outside = new THREE.Mesh(
+    new THREE.PlaneGeometry(Z_FRONT - Z_BACK + 10, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfff2d8, fog: false }),
+  );
+  outside.rotation.y = -Math.PI / 2;
+  outside.position.set(9, 6, (Z_FRONT + Z_BACK) / 2);
+  temple.add(outside);
 
-  /* The whole person: five dimensions as five distinct layers and orbits
-     around the figure, each one its own ring and its own travelling light. */
-  const DIMENSIONS = [
-    { radius: 1.25, y: 0.55, tilt: 0, color: 0x8fb3ff, speed: 0.16 },
-    { radius: 1.5, y: 1.2, tilt: 0, color: 0x9cc2ff, speed: -0.13 },
-    { radius: 1.75, y: 1.85, tilt: 0, color: 0xb9c9ea, speed: 0.1 },
-    { radius: 2.0, y: 1.45, tilt: 1.15, color: 0xffd7a6, speed: -0.09 },
-    { radius: 2.2, y: 1.45, tilt: -1.0, color: 0xe8eefb, speed: 0.07 },
-  ];
-  const nodeTexture = glowTexture('rgba(255, 255, 255, 0.95)', 'rgba(200, 220, 255, 0.25)');
-  const orbits = DIMENSIONS.map((dimension) => {
-    const group = new THREE.Group();
-    group.position.y = dimension.y;
-    group.rotation.z = dimension.tilt;
+  // Far wall with a doorway: the lit end of the walk.
+  box(6.2, COLUMN_H + 0.75, 0.6, stoneWall, -4.6, (COLUMN_H + 0.75) / 2, Z_BACK);
+  box(6.2, COLUMN_H + 0.75, 0.6, stoneWall, 4.6, (COLUMN_H + 0.75) / 2, Z_BACK);
+  box(3.2, COLUMN_H + 0.75 - 3.6, 0.6, stoneWall, 0, 3.6 + (COLUMN_H + 0.75 - 3.6) / 2, Z_BACK);
+  const doorGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.0, 3.6),
+    new THREE.MeshBasicMaterial({ color: 0xfff8ea, fog: false }),
+  );
+  doorGlow.position.set(0, 1.8, Z_BACK - 0.4);
+  temple.add(doorGlow);
 
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(dimension.radius, 0.011, 6, 200),
+  // Pools of daylight on the floor, under the openings.
+  const poolTexture = lightTexture();
+  for (let z = Z_BACK + 2.6; z < Z_FRONT; z += 3.1) {
+    const pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 4.2),
       new THREE.MeshBasicMaterial({
-        color: dimension.color,
+        map: poolTexture,
         transparent: true,
-        opacity: 0,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
+        opacity: 0.5,
       }),
     );
-    ring.rotation.x = Math.PI / 2;
-    group.add(ring);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(2.2, 0.012, z);
+    temple.add(pool);
+  }
 
-    const node = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: nodeTexture,
-      color: dimension.color,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    }));
-    node.position.set(dimension.radius, 0, 0);
-    node.scale.setScalar(0.42);
-    group.add(node);
-
-    scene.add(group);
-    return { group, ring, node, speed: dimension.speed };
-  });
-
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(70, 70),
-    new THREE.MeshBasicMaterial({
-      map: glowTexture('rgba(120, 158, 255, 0.42)', 'rgba(60, 84, 150, 0.14)'),
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = 0.005;
-  scene.add(floor);
-
-  /* Dust: the only thing that keeps the empty space alive. */
-  const DUST = 900;
+  /* -------------------------------------------------------------------- air */
+  const DUST = 420;
   const dustPositions = new Float32Array(DUST * 3);
   for (let i = 0; i < DUST; i += 1) {
-    dustPositions[i * 3] = (Math.random() - 0.5) * 26;
-    dustPositions[i * 3 + 1] = Math.random() * 9;
-    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 30;
+    dustPositions[i * 3] = (Math.random() - 0.5) * 9;
+    dustPositions[i * 3 + 1] = Math.random() * 5;
+    dustPositions[i * 3 + 2] = Z_BACK + Math.random() * (Z_FRONT - Z_BACK);
   }
   const dustGeometry = new THREE.BufferGeometry();
   dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
   const dust = new THREE.Points(dustGeometry, new THREE.PointsMaterial({
-    color: 0xbfd4ff,
-    size: 0.026,
+    color: 0xfff0d6,
+    size: 0.035,
     transparent: true,
-    opacity: 0.5,
+    opacity: 0.45,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     sizeAttenuation: true,
   }));
   scene.add(dust);
 
-  /* ----------------------------------------------------------------- camera */
-  /* One keyframe per slide: the camera comes in as the argument moves from
-     the case, through dignity, to the whole person. */
+  /* ------------------------------------------------------------------ lights */
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6d5c46, 1.15));
+
+  const sun = new THREE.DirectionalLight(0xffe9c6, 2.1);
+  sun.position.set(14, 11, 6);
+  sun.target.position.set(-1, 1, 4);
+  scene.add(sun, sun.target);
+
+  const fill = new THREE.DirectionalLight(0xd8c9ae, 0.45);
+  fill.position.set(-8, 6, -6);
+  scene.add(fill);
+
+  const endLight = new THREE.PointLight(0xffe6bd, 12, 18, 2);
+  endLight.position.set(0, 2.6, Z_BACK + 1.4);
+  scene.add(endLight);
+
+  /* ------------------------------------------------------------------ camera */
+  /* One stop per slide: at the entrance, between the columns, deep inside at
+     the lit doorway. */
   const CAMERA_PATH = [
-    [0, 1.75, 17],
-    [0, 1.6, 13],
-    [0, 1.5, 10.5],
+    [0.55, 1.68, 18.6],
+    [0.35, 1.68, 10.5],
+    [0.15, 1.7, 3.2],
   ];
-  const positionCurve = new THREE.CatmullRomCurve3(CAMERA_PATH.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5);
+  const LOOK_PATH = [
+    [0.1, 2.3, 6],
+    [0.05, 2.2, -3],
+    [0, 2.1, Z_BACK],
+  ];
+  const positionCurve = new THREE.CatmullRomCurve3(CAMERA_PATH.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.4);
+  const lookCurve = new THREE.CatmullRomCurve3(LOOK_PATH.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.4);
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let motion = motionQuery.matches ? 0.3 : 1;
@@ -265,17 +270,11 @@ function initPhilosophy() {
 
   function updateCamera(time) {
     camera.position.copy(positionCurve.getPoint(progress));
-    if (narrow) {
-      // A phone screen is tall and thin: step back so the figure still fits.
-      camera.position.z += 2.6;
-    }
-    // Look left of the person, so the figure lands in the right of the frame
-    // and the left column stays clear for the text. On a phone the figure sits
-    // behind the copy instead, with a wash under it.
-    look.set(narrow ? 0 : -0.13 * camera.position.z, narrow ? 1.35 : 1.5, 0);
+    look.copy(lookCurve.getPoint(progress));
+    // A slow breath of the hand rather than a locked tripod.
     if (motion > 0.5) {
-      camera.position.x += Math.sin(time * 0.32) * 0.09;
-      camera.position.y += Math.sin(time * 0.47 + 1.1) * 0.05;
+      camera.position.x += Math.sin(time * 0.3) * 0.03;
+      camera.position.y += Math.sin(time * 0.42 + 0.7) * 0.02;
     }
     camera.lookAt(look);
   }
@@ -285,12 +284,12 @@ function initPhilosophy() {
     const height = stage.clientHeight || window.innerHeight;
     camera.aspect = width / height;
     narrow = camera.aspect < 0.9;
-    camera.fov = narrow ? 58 : 45;
+    camera.fov = narrow ? 64 : 52;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
   }
 
-  /* ------------------------------------------------------------------ loop */
+  /* -------------------------------------------------------------------- loop */
   const clock = new THREE.Clock();
   let frame = 0;
   let isActive = false;
@@ -304,46 +303,8 @@ function initPhilosophy() {
     progress = chapterProgress();
     updateCamera(time);
 
-    // Position within the argument: 0 on the first slide, slides.length-1 on
-    // the last. Each element of the scene belongs to one step of it.
-    const step = progress * Math.max(1, slides.length - 1);
-    // A phone screen is small and the copy sits over the scene, so the scene
-    // is pushed a little brighter there to stay readable through the wash.
-    const boost = narrow ? 1.45 : 1;
-
-    // The person rises out of the case and leaves the grid behind.
-    const rise = 1 - smoothstep(0.05, 0.8, step);
-    figure.position.y = -1.5 * rise;
-    core.position.y = CORE.y * FIGURE_SCALE - 1.5 * rise;
-    halo.position.y = core.position.y;
-    lattice.material.opacity = (0.05 + 0.5 * (1 - smoothstep(0.25, 1.1, step))) * boost;
-
-    // Warm light gathers on the person as the framing recedes.
-    const dignity = smoothstep(0.95, 1.7, step);
-    halo.material.opacity = (0.16 + 0.62 * dignity) * boost;
-    halo.scale.setScalar(FIGURE_SCALE * (1.7 + 1.1 * dignity));
-    core.material.opacity = 0.4 + 0.28 * dignity + Math.sin(time * 0.8) * 0.06 * motion;
-
-    // The five dimensions arrive as layers and orbits around the figure.
-    const whole = smoothstep(1.7, 2.15, step);
-    for (let i = 0; i < orbits.length; i += 1) {
-      const orbit = orbits[i];
-      orbit.group.rotation.y += delta * orbit.speed * motion * (0.35 + whole);
-      orbit.group.scale.setScalar(0.9 + 0.1 * whole);
-      orbit.ring.material.opacity = whole * (0.55 - i * 0.04) * boost;
-      orbit.node.material.opacity = whole * 0.85 * boost;
-      orbit.node.scale.setScalar(0.42 * (0.6 + 0.4 * whole));
-    }
-
-    figure.rotation.y = Math.sin(time * 0.12) * 0.12 * motion;
-    const breath = 1 + Math.sin(time * 0.9) * 0.012 * motion;
-    figure.scale.set(
-      FIGURE_SCALE * breath,
-      FIGURE_SCALE * (1 + Math.sin(time * 0.9 + 0.4) * 0.01 * motion),
-      FIGURE_SCALE * breath,
-    );
-
-    dust.rotation.y += delta * 0.012 * motion;
+    dust.rotation.y += delta * 0.01 * motion;
+    dust.position.y = Math.sin(time * 0.2) * 0.05 * motion;
 
     renderer.render(scene, camera);
   }
@@ -401,7 +362,7 @@ function initPhilosophy() {
 try {
   initPhilosophy();
 } catch (error) {
-  // The journey and the Bee chapter above must survive anything that goes
-  // wrong in this one.
+  // The journey, the Bee and the medical chapter above must survive anything
+  // that goes wrong in this one.
   console.error('[philosophy] chapter failed to start', error);
 }

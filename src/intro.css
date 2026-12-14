@@ -17,11 +17,13 @@
 
 .intro__video {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  /* The clip keeps its own shape: letterboxed on black, never cropped. */
-  object-fit: contain;
+  left: 0;
+  top: 0;
+  /* Sized by script (intro.js): the clip is a portrait phone video with its
+     own black bars baked into the file, so it is scaled until the picture,
+     not the whole frame, covers the viewport, and the overflow is cropped.
+     No bars, no distortion, never re-encoded. */
+  object-fit: fill;
   background: #000;
   display: block;
 }

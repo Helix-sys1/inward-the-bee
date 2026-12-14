@@ -17,6 +17,14 @@ export const INTRO_DONE = 'intro:done';
  *
  * @param {{ src?: string, loadTimeout?: number }} [options]
  */
+const CLIP = { width: 720, height: 1280, pictureTop: 243, pictureBottom: 1037 };
+
+/* Where the faces sit in the frame. The clip is one continuous shot of a
+   hospital corridor and the people in it stay on the middle of the picture,
+   a little above its centre, so a crop centred here keeps every face in
+   shot at both a wide window and a phone. */
+const SUBJECT_Y = 585;
+
 export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'intro';
@@ -41,6 +49,33 @@ export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
   skip.className = 'intro__skip';
   skip.textContent = 'Skip';
 
+  /* Cover the viewport with the picture, edge to edge.
+
+     The file is 720x1280 and the film inside it is letterboxed by whatever
+     recorded it: rows 243 to 1037 are picture, the rest is its own black. So
+     the scale is the one that makes that picture, not the whole frame, fill
+     the window; whatever spills over the edges is cropped, which is what
+     cover means here. The crop window is placed on the subject and clamped so
+     it can never reach the baked-in bars. */
+  const layout = () => {
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    if (!vw || !vh) return;
+    const pictureHeight = CLIP.pictureBottom - CLIP.pictureTop;
+    const scale = Math.max(vw / CLIP.width, vh / pictureHeight);
+    const halfWidth = vw / scale / 2;
+    const halfHeight = vh / scale / 2;
+    const cx = Math.min(Math.max(CLIP.width / 2, halfWidth), CLIP.width - halfWidth);
+    const cy = Math.min(Math.max(SUBJECT_Y, CLIP.pictureTop + halfHeight), CLIP.pictureBottom - halfHeight);
+    video.style.width = `${CLIP.width * scale}px`;
+    video.style.height = `${CLIP.height * scale}px`;
+    video.style.left = `${vw / 2 - cx * scale}px`;
+    video.style.top = `${vh / 2 - cy * scale}px`;
+  };
+  layout();
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', layout);
+
   overlay.append(video, play, skip);
   document.body.append(overlay);
   document.body.classList.add('intro-open');
@@ -62,6 +97,8 @@ export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
     window.scrollTo(0, 0);
     window.dispatchEvent(new Event(INTRO_DONE));
     const remove = () => {
+      window.removeEventListener('resize', layout);
+      window.removeEventListener('orientationchange', layout);
       overlay.remove();
       video.removeAttribute('src');
       video.load();

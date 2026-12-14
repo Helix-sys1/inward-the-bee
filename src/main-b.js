@@ -9,6 +9,7 @@ import { SceneManager } from './core/SceneManager.js';
 import { ScrollDirector } from './core/ScrollDirector.js';
 import { ScrollSnap } from './core/scrollSnap.js';
 import { INTRO_DONE, startIntro } from './intro.js';
+import { initClosing } from './closing.js';
 import { createQuality, detectTier } from './core/quality.js';
 import { ResolutionGovernor } from './core/resolution.js';
 import { JOURNEY, SCROLL_VH_PER_UNIT } from './core/journey.js';
@@ -96,6 +97,7 @@ function boot() {
     document.body.classList.remove('intro-open');
   });
   startIntro();
+  initClosing();
 
   // prefers-reduced-motion, followed live if the reader changes it: no scroll
   // smoothing, no zoom blur, gentle crossfades instead of the rushing rewind,

@@ -1,0 +1,86 @@
+/* Version B: Housam's medical copy travelling with the inward journey, two
+   scenes per slide. Same visual language as the journey's own captions, wider
+   because the copy is longer. */
+
+.journey-copy-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.journey-copy {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  width: min(34rem, 36vw);
+  margin: 0;
+  padding: 18px 20px;
+  background: rgba(8, 10, 14, 0.52);
+  border: 1px solid rgba(244, 233, 230, 0.14);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.journey-copy__title {
+  margin: 0 0 10px;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  color: #f4e9e6;
+}
+
+.journey-copy__text {
+  margin: 0 0 0.7em;
+  font-size: clamp(0.82rem, 0.95vw, 0.9rem);
+  line-height: 1.55;
+  color: rgba(244, 233, 230, 0.88);
+}
+
+.journey-copy__refs {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(244, 233, 230, 0.16);
+}
+
+.journey-copy__ref {
+  margin: 0;
+  font-size: 0.66rem;
+  line-height: 1.45;
+  color: rgba(244, 233, 230, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.journey-copy__ref + .journey-copy__ref { margin-top: 0.35rem; }
+
+@media (max-width: 767px) {
+  .journey-copy {
+    left: 16px;
+    right: 16px;
+    top: auto;
+    bottom: 72px;
+    translate: none;
+    width: auto;
+    max-width: 560px;
+    padding: 13px 15px;
+    max-height: 58vh;
+    overflow-y: auto;
+  }
+  .journey-copy__title { font-size: 1rem; margin-bottom: 7px; }
+  .journey-copy__text { font-size: 0.78rem; line-height: 1.5; }
+  .journey-copy__ref { font-size: 0.6rem; }
+}
+
+/* In version B the medical chapter keeps its joint sequence and its stop
+   points, but the words live in the journey: the slides are empty there, and
+   the end-of-chapter references still close the chapter. */
+.version-b .med-slide__title,
+.version-b .med-slide__text,
+.version-b .med-slide__refs { display: none; }
+.version-b .med-slide__inner.has-copy:not(:has(.med-slide__references))::before { display: none; }
+.version-b.is-med-copy .med-stage::after { opacity: 0; }

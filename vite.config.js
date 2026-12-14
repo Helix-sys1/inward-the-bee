@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => ({
   base: process.env.VITE_BASE || (mode === 'production' ? '/inward-the-bee/' : '/'),
   build: {
     rolldownOptions: {
+      // Two documents: index.html is version A, b.html is version B.
+      input: { main: 'index.html', b: 'b.html' },
       output: {
         // Libraries in their own chunks: they change far less often than the
         // app code, so returning visitors keep them cached across deploys.

@@ -23,7 +23,7 @@ import { JourneyCopy } from './journeyCopy.js';
 import { smoothstep } from './utils/math.js';
 
 function boot() {
-  document.body.classList.add('version-b');
+  document.body.classList.add('copy-in-journey');
   const canvas = document.querySelector('#webgl');
   const track = document.querySelector('#track');
   const hint = document.querySelector('#scroll-hint');

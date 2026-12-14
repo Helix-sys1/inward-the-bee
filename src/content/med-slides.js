@@ -29,23 +29,29 @@
  */
 
 /**
- * References are kept in the data but not rendered anywhere: Housam wants the
- * medical side without them for now. Set this to true to bring back the small
- * line under each slide, the block at the end of the chapter, and the same
- * lines in version B. Nothing else needs to change.
+ * Which references are shown. The small line under each of his slides (and the
+ * same line in the journey copy) is on; the four-entry list that used to close
+ * the chapter is off, and the full entries stay in the data below.
  */
-export const SHOW_REFERENCES = false;
+export const SHOW_SLIDE_REFERENCES = true;
+export const SHOW_REFERENCE_LIST = false;
 
 export const MED_SLIDES = [
-  /* The sequence. No copy: these stops are the mechanism itself. */
-  { id: 'inside-the-joint', hold: 0 },
-  { id: 'autoantibodies', hold: 1 },
-  { id: 'synovial-inflammation', hold: 2 },
-  { id: 'cytokines', hold: 3 },
-  { id: 'synovial-hyperplasia', hold: 4 },
-  { id: 'cartilage-degradation', hold: 5 },
-  { id: 'bone-erosion', hold: 6 },
-  { id: 'joint-space-narrowing', hold: 7 },
+  /* The sequence. One line per stop, read aloud while the camera moves: his
+     words, kept short, not added to. */
+  { id: 'inside-the-joint', hold: 0, narration: 'Out of the DNA, into the joint.' },
+  { id: 'autoantibodies', hold: 1, narration: 'The antibodies are here before the first symptom.' },
+  { id: 'synovial-inflammation', hold: 2, narration: 'The lining fills with immune cells. Warm, swollen, painful.' },
+  { id: 'cytokines', hold: 3, narration: 'TNF, IL-1, IL-6. The signals we now block.' },
+  { id: 'synovial-hyperplasia', hold: 4, narration: 'The lining grows into a mass, with nowhere to go but across the cartilage.' },
+  { id: 'cartilage-degradation', hold: 5, narration: 'MMPs eat the cartilage from the edge inward. It does not come back.' },
+  { id: 'bone-erosion', hold: 6, narration: 'RANKL wakes the osteoclasts. They cut into bone.' },
+  {
+    id: 'joint-space-narrowing',
+    hold: 7,
+    narration: 'The space closes.',
+    closing: 'That is the disease. Now, who has it.',
+  },
 
   /* The medical side. */
   {

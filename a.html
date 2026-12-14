@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inward — version A</title>
+    <meta name="description" content="A 3D scroll journey into the human body." />
+    <meta name="theme-color" content="#2a0407" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Social previews. VITE_SITE_URL (see .env) must be the deployed origin: crawlers need absolute URLs. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Inward" />
+    <meta property="og:title" content="Inward" />
+    <meta property="og:description" content="A 3D scroll journey into the human body." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The inward journey." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Inward" />
+    <meta name="twitter:description" content="A 3D scroll journey into the human body." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta name="twitter:image:alt" content="The inward journey." />
+  </head>
+  <body>
+    <canvas id="webgl" role="img" aria-label="3D animation: the camera travels into the body."></canvas>
+
+    <header class="brand" aria-hidden="true">
+      <span class="brand__name">Inward</span>
+    </header>
+
+    <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Sound" aria-pressed="false" title="Sound: off" hidden>
+      <svg class="sound-toggle__icon" viewBox="0 0 28 24" width="22" height="19" aria-hidden="true" focusable="false">
+        <path class="sound-toggle__speaker" d="M3 9h4l6-5v16l-6-5H3z" />
+        <line class="sound-toggle__mute" x1="2" y1="3" x2="23" y2="21" />
+        <rect class="sound-toggle__bar" x="16.5" y="9" width="2" height="6" rx="1" />
+        <rect class="sound-toggle__bar" x="20.5" y="6.5" width="2" height="11" rx="1" />
+        <rect class="sound-toggle__bar" x="24.5" y="9" width="2" height="6" rx="1" />
+      </svg>
+    </button>
+
+    <p id="scroll-hint" class="scroll-hint">Scroll</p>
+    <section id="fallback" class="fallback" aria-live="polite" hidden></section>
+
+    <main id="track" class="track" aria-label="Inward 3D journey"></main>
+
+    <section id="med-experience" class="med-experience" aria-label="Medicine: rheumatoid arthritis, inside the joint">
+      <div id="med-slides" class="med-slides"></div>
+      <div id="med-stage" class="med-stage" aria-hidden="true"></div>
+    </section>
+
+    <section id="bee-experience" class="bee-experience" aria-label="The Bee presentation">
+      <div id="bee-slides" class="bee-slides"></div>
+      <div id="container3D" class="bee-stage" aria-hidden="true"></div>
+    </section>
+
+    <section id="philosophy-experience" class="philosophy-experience" aria-label="Philosophy: who is the patient beyond the diagnosis">
+      <div id="philosophy-slides" class="philosophy-slides"></div>
+      <div id="philosophy-stage" class="philosophy-stage" aria-hidden="true"></div>
+      <p class="philosophy-footer">
+        <a class="philosophy-back-to-top" href="#webgl" id="back-to-start">BACK TO THE BEGINNING ↑</a>
+      </p>
+    </section>
+
+    <noscript>
+      <section class="fallback">
+        <div class="fallback__card">
+          <p class="fallback__brand">Inward</p>
+          <h1 class="fallback__title">Inward needs JavaScript</h1>
+          <p class="fallback__text">This 3D journey runs on JavaScript. Turn it on in your browser and reload the page.</p>
+        </div>
+      </section>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

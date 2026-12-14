@@ -29,9 +29,14 @@ describe('philosophy chapter content (src/content/philosophy-slides.js)', () => 
     }
   });
 
-  it('shows no references anywhere in the chapter', () => {
+  it('shows a source line only where one belongs, and no links anywhere', () => {
+    const [first, second, third] = PHILOSOPHY_SLIDES;
+    expect(first.source).toBe('Source: Cassell, E. J. (1982)');
+    expect(second.source).toBe('Source: World Medical Association (2017).');
+    expect(third.source).toBeUndefined();
     for (const slide of PHILOSOPHY_SLIDES) {
-      expect(text(slide), `${slide.id} mentions references`).not.toMatch(/\breferences\b|\bdoi\b|et al\.|https?:\/\//i);
+      expect(text(slide), `${slide.id} has a link`).not.toMatch(/https?:\/\//i);
+      expect(slide.source ?? '', `${slide.id} source has a link`).not.toMatch(/https?:\/\//i);
     }
   });
 });

@@ -14,14 +14,12 @@
  *   body      array of paragraphs
  *   points    array of bullets: a plain string, or { label, text }
  *   after     one paragraph placed after the bullets
- *   sources   the slide's source lines, kept here and hidden until SHOW_SOURCES
+ *   source    the source line shown in small type at the bottom of the slide
+ *   references  the full reference list for that slide, kept in the data only
  *
  * The words are Housam's own, from the project brief, verbatim. Do not
  * paraphrase them.
  */
-
-/** The source lines stay in the data but off the slides for now. */
-export const SHOW_SOURCES = false;
 
 export const PHILOSOPHY_SLIDES = [
   {
@@ -34,7 +32,8 @@ export const PHILOSOPHY_SLIDES = [
       'The same disease can affect different people in different ways.',
       'Understanding patients requires looking beyond physical symptoms.',
     ],
-    sources: ['Cassell 1982'],
+    source: 'Source: Cassell, E. J. (1982)',
+    references: ['Cassell 1982'],
   },
   {
     id: 'human-dignity',
@@ -46,7 +45,8 @@ export const PHILOSOPHY_SLIDES = [
       'Patients deserve dignity, respect and autonomy.',
       'Medical treatment should consider patient preferences and experiences.',
     ],
-    sources: ['WMA 2017'],
+    source: 'Source: World Medical Association (2017).',
+    references: ['WMA 2017'],
   },
   {
     id: 'holistic-care',
@@ -64,6 +64,6 @@ export const PHILOSOPHY_SLIDES = [
     ],
     after:
       "Application to Rheumatoid Arthritis: healthcare should consider not only the physical symptoms of RA, but also how the condition affects the patient's independence, relationships, emotional wellbeing and quality of life.",
-    sources: ['WHO 2016'],
+    references: ['WHO 2016'],
   },
 ];

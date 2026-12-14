@@ -172,11 +172,11 @@ function initPhilosophy() {
   const rings = [];
   for (let i = 0; i < 3; i += 1) {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry((2.1 + i * 0.55) * FIGURE_SCALE, 0.006 * FIGURE_SCALE, 6, 180),
+      new THREE.TorusGeometry((0.8 + i * 0.25) * FIGURE_SCALE, 0.005 * FIGURE_SCALE, 6, 160),
       new THREE.MeshBasicMaterial({
         color: i === 1 ? 0xffd7a6 : 0x8fadff,
         transparent: true,
-        opacity: 0.3 - i * 0.06,
+        opacity: 0.26 - i * 0.05,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),

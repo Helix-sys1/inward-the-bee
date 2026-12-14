@@ -25,7 +25,7 @@
 }
 
 .philosophy-slide {
-  padding: clamp(5rem, 12vh, 9rem) 0;
+  padding: clamp(3rem, 7vh, 6rem) 0;
   overflow: hidden;
 }
 /* The text keeps the left column; the figure has the right of the frame. */
@@ -47,9 +47,9 @@
 .philosophy-slide__title {
   margin: 0;
   max-width: 24ch;
-  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.16;
+  line-height: 1.14;
   color: #f6f1e6;
   text-wrap: balance;
 }
@@ -62,20 +62,20 @@
   color: #ffd7a6;
 }
 .philosophy-slide__text {
-  margin: 1.4rem 0 0;
+  margin: 1rem 0 0;
   max-width: 46ch;
-  font-size: clamp(0.98rem, 1.3vw, 1.12rem);
+  font-size: clamp(0.92rem, 1.15vw, 1rem);
   font-weight: 300;
-  line-height: 1.75;
+  line-height: 1.65;
   color: #c3cde3;
 }
 .philosophy-slide__points {
-  margin: 1.8rem 0 0;
+  margin: 1.4rem 0 0;
   padding: 0;
   max-width: 48ch;
   list-style: none;
   display: grid;
-  gap: 0.95rem;
+  gap: 0.7rem;
 }
 .philosophy-slide__points li {
   position: relative;
@@ -93,34 +93,43 @@
 }
 .philosophy-slide__point-label {
   display: block;
-  font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+  font-size: clamp(0.93rem, 1.15vw, 1rem);
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   color: #f1ecdf;
 }
 .philosophy-slide__point-text {
   display: block;
-  font-size: clamp(0.95rem, 1.18vw, 1.06rem);
+  font-size: clamp(0.88rem, 1.1vw, 0.96rem);
   font-weight: 300;
-  line-height: 1.7;
+  line-height: 1.6;
   color: #b8c4dc;
 }
 .philosophy-slide__point-label + .philosophy-slide__point-text { margin-top: 0.1rem; }
 /* The application line at the end of a slide, set off from the bullets. */
 .philosophy-slide__after {
-  margin-top: 2rem;
-  padding-top: 1.4rem;
+  margin-top: 1.2rem;
+  padding-top: 1rem;
   border-top: 1px solid rgba(143, 179, 255, 0.28);
   max-width: 48ch;
 }
-/* Source lines: in the data, off the slide until SHOW_SOURCES is turned on. */
-.philosophy-slide__sources {
-  margin: 2rem 0 0;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
+/* Long lists (the five dimensions) take two columns on a wide screen, so the
+   whole slide still fits one screen. */
+@media (min-width: 900px) {
+  .philosophy-slide__points--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.2rem;
+    max-width: none;
+  }
+}
+/* The slide's source line, in small type at the bottom of the slide. */
+.philosophy-slide__source {
+  margin: 1.6rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
   color: #7f8ca8;
 }
-.philosophy-slide__sources[hidden] { display: none; }
 
 .philosophy-stage {
   position: fixed;

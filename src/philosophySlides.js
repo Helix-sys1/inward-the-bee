@@ -1,4 +1,4 @@
-import { PHILOSOPHY_SLIDES, SHOW_SOURCES } from './content/philosophy-slides.js';
+import { PHILOSOPHY_SLIDES } from './content/philosophy-slides.js';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -37,6 +37,8 @@ export function renderPhilosophySlides(host, slides = PHILOSOPHY_SLIDES) {
 
     if (slide.points?.length) {
       const list = element('ul', 'philosophy-slide__points');
+      // Five dimensions read better as a grid than as a long single column.
+      if (slide.points.length > 4) list.classList.add('philosophy-slide__points--two');
       for (const point of slide.points) {
         const item = document.createElement('li');
         if (typeof point === 'string') {
@@ -52,13 +54,9 @@ export function renderPhilosophySlides(host, slides = PHILOSOPHY_SLIDES) {
 
     if (slide.after) inner.append(element('p', 'philosophy-slide__text philosophy-slide__after', slide.after));
 
-    // The source lines live in the data and stay off the slides until
-    // SHOW_SOURCES is turned on.
-    if (slide.sources?.length) {
-      const sources = element('p', 'philosophy-slide__sources', slide.sources.join(' \u00b7 '));
-      sources.hidden = !SHOW_SOURCES;
-      inner.append(sources);
-    }
+    // The source line sits in small type at the bottom of the slide; the full
+    // reference list stays in the data.
+    if (slide.source) inner.append(element('p', 'philosophy-slide__source', slide.source));
 
     section.append(inner);
     host.append(section);

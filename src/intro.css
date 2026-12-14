@@ -28,6 +28,9 @@
 
 .intro__play {
   position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   gap: 0.85rem;
@@ -48,7 +51,7 @@
 .intro__play:focus-visible {
   background: rgba(255, 122, 90, 0.9);
   border-color: rgba(255, 200, 180, 0.9);
-  transform: translateY(-1px);
+  transform: translate(-50%, calc(-50% - 2px));
   outline: none;
 }
 

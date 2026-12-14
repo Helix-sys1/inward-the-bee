@@ -5,8 +5,10 @@ import './philosophy.css';
 const root = document.querySelector('#philosophy-experience');
 const stage = document.querySelector('#philosophy-stage');
 
-if (root && stage) {
-  const slides = renderPhilosophySlides(document.querySelector('#philosophy-slides'));
+function initPhilosophy() {
+  if (!root || !stage) return;
+
+  renderPhilosophySlides(document.querySelector('#philosophy-slides'));
 
   const BG = 0x05060a;
 
@@ -88,9 +90,9 @@ if (root && stage) {
 
       const closeness = 1 - Math.min(1, point.distanceTo(CORE) / 1.1);
       colour.copy(COOL).lerp(WARM, closeness * closeness);
-      colours[i * 3] = colour.r;
-      colours[i * 3 + 1] = colour.g;
-      colours[i * 3 + 2] = colour.b;
+      colors[i * 3] = colour.r;
+      colors[i * 3 + 1] = colour.g;
+      colors[i * 3 + 2] = colour.b;
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -345,8 +347,20 @@ if (root && stage) {
 
   resize();
   sync();
+  // main.js sets the scroll track's height after this module runs, so the
+  // layout at the first frame is not the final one: check again once it is.
+  requestAnimationFrame(() => sync());
+  window.addEventListener('load', sync, { once: true });
   window.addEventListener('pagehide', () => {
     cancelAnimationFrame(frame);
     renderer.dispose();
   }, { once: true });
+}
+
+try {
+  initPhilosophy();
+} catch (error) {
+  // The journey and the Bee chapter above must survive anything that goes
+  // wrong in this one.
+  console.error('[philosophy] chapter failed to start', error);
 }

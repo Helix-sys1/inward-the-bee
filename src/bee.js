@@ -132,6 +132,10 @@ if (root && stage) {
 
   // Start hidden until the reader reaches the second chapter.
   sync();
+  // main.js sets the scroll track's height after this module runs, so the
+  // layout at the first frame is not the final one: check again once it is.
+  requestAnimationFrame(() => sync());
+  window.addEventListener('load', sync, { once: true });
   window.addEventListener('pagehide', () => {
     cancelAnimationFrame(frame);
     renderer.dispose();

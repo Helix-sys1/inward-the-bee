@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inward: Perjalanan ke Dalam Tubuh Manusia</title>
+    <meta name="description" content="Scroll ke dalam tubuh manusia: dari permukaan kulit, menembus pembuluh darah, sel, dan inti sel, sampai heliks DNA. Perjalanan 3D interaktif." />
+    <meta name="theme-color" content="#2a0407" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Social previews. VITE_SITE_URL (see .env) must be the deployed origin: crawlers need absolute URLs. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content="Inward" />
+    <meta property="og:title" content="Inward: Perjalanan ke Dalam Tubuh Manusia" />
+    <meta property="og:description" content="Scroll dari permukaan kulit sampai heliks DNA, menembus pembuluh darah, sel, dan inti sel. Perjalanan 3D interaktif." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Heliks ganda DNA berwarna ungu dengan pasangan basa berwarna, di akhir perjalanan Inward." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Inward: Perjalanan ke Dalam Tubuh Manusia" />
+    <meta name="twitter:description" content="Scroll dari permukaan kulit sampai heliks DNA, menembus pembuluh darah, sel, dan inti sel." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Heliks ganda DNA berwarna ungu dengan pasangan basa berwarna, di akhir perjalanan Inward." />
+  </head>
+  <body>
+    <canvas id="webgl" role="img" aria-label="Animasi 3D: kamera menembus kulit, pembuluh darah, sel dan inti sel sampai ke DNA."></canvas>
+
+    <header class="brand" aria-hidden="true">
+      <span class="brand__name">Inward</span>
+      <span class="brand__tag">Perjalanan ke dalam tubuh manusia</span>
+    </header>
+
+    <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Suara" aria-pressed="false" title="Suara: mati" hidden>
+      <svg class="sound-toggle__icon" viewBox="0 0 28 24" width="22" height="19" aria-hidden="true" focusable="false">
+        <path class="sound-toggle__speaker" d="M3 9h4l6-5v16l-6-5H3z" />
+        <line class="sound-toggle__mute" x1="2" y1="3" x2="23" y2="21" />
+        <rect class="sound-toggle__bar" x="16.5" y="9" width="2" height="6" rx="1" />
+        <rect class="sound-toggle__bar" x="20.5" y="6.5" width="2" height="11" rx="1" />
+        <rect class="sound-toggle__bar" x="24.5" y="9" width="2" height="6" rx="1" />
+      </svg>
+    </button>
+
+    <p id="scroll-hint" class="scroll-hint">Scroll untuk masuk</p>
+    <section id="fallback" class="fallback" aria-live="polite" hidden></section>
+
+    <main id="track" class="track" aria-label="Inward 3D journey"></main>
+
+    <section id="bee-experience" class="bee-experience" aria-label="The Bee 3D experience">
+      <div class="bee-section" id="bee-banner">
+        <div class="bee-content-fit">
+          <div class="bee-title" data-before="WEBSITEDESIGN">3D ANIMATION</div>
+        </div>
+        <img src="./src/assets/bee/flower.png" class="bee-decorate" alt="" style="width:50vw;bottom:0;right:0" />
+        <img src="./src/assets/bee/leaf.png" class="bee-decorate" alt="" style="width:30vw;bottom:0;left:0" />
+        <p class="bee-scroll-note">KEEP SCROLLING</p>
+      </div>
+      <div class="bee-section" id="bee-intro">
+        <div class="bee-content-fit">
+          <div class="bee-number">01</div>
+          <div class="bee-description">
+            <div class="bee-heading">3D Animation Design for Websites</div>
+            <p>In the world of web design, 3D animation is a game-changer. It turns static websites into dynamic, interactive experiences that capture the user's attention and create a sense of immersion. From animated logos that come to life to entire 3D scenes that users can interact with, 3D animation enhances storytelling, improves navigation, and boosts engagement.</p>
+            <p>With 3D animations, you can highlight key features, explain complex concepts visually, and offer users a more interactive way to explore your products or services.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bee-section" id="bee-description">
+        <div class="bee-content-fit">
+          <div class="bee-number">02</div>
+          <div class="bee-description">
+            <div class="bee-heading">SRCarlo: Redefining Digital Design</div>
+            <p>At SRCarlo, we believe that web design is not just about aesthetics but about creating an experience. Our specialty is the fusion of cutting-edge 3D animations and intuitive web design, transforming websites into digital experiences that captivate and engage.</p>
+            <p>Our approach to 3D animation is deeply rooted in user experience. We ensure that every animation serves a purpose—whether it's guiding users through a process, enhancing the visual appeal, or simply adding a touch of personality to your website.</p>
+            <p>From initial concept to final execution, SRCarlo is committed to delivering not just websites, but fully integrated, high-performing experiences that leave a lasting impression.</p>
+          </div>
+        </div>
+        <img src="./src/assets/bee/leaf1.png" class="bee-decorate bee-leaf-last" alt="" />
+      </div>
+      <div class="bee-section" id="bee-contact">
+        <div class="bee-content-fit bee-contact-content">
+          <div class="bee-number">03</div>
+          <div class="bee-description">
+            <div class="bee-heading">CONTACT</div>
+            <table class="bee-contact-table">
+              <tr><td>Email</td><td>carlo@gmail.com</td></tr>
+              <tr><td>Phone</td><td>+91 9192939495</td></tr>
+              <tr><td>Website</td><td>naoe.com</td></tr>
+              <tr><td>Follow</td><td><a href="https://x.com/RautShubhuu" target="_blank" rel="noreferrer">SRCarlo</a></td></tr>
+            </table>
+            <div class="bee-sign">SRCarlo</div>
+            <a class="bee-back-to-top" href="#webgl" id="back-to-start">BACK TO THE BEGINNING ↑</a>
+          </div>
+        </div>
+      </div>
+      <div id="container3D" class="bee-stage" aria-hidden="true"></div>
+    </section>
+
+    <noscript>
+      <section class="fallback">
+        <div class="fallback__card">
+          <p class="fallback__brand">Inward</p>
+          <h1 class="fallback__title">Inward butuh JavaScript</h1>
+          <p class="fallback__text">Perjalanan 3D ke dalam tubuh ini dijalankan dengan JavaScript. Aktifkan JavaScript di browser lalu muat ulang halaman.</p>
+        </div>
+      </section>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -28,6 +28,14 @@
  * Do not rewrite, shorten or paraphrase them.
  */
 
+/**
+ * References are kept in the data but not rendered anywhere: Housam wants the
+ * medical side without them for now. Set this to true to bring back the small
+ * line under each slide, the block at the end of the chapter, and the same
+ * lines in version B. Nothing else needs to change.
+ */
+export const SHOW_REFERENCES = false;
+
 export const MED_SLIDES = [
   /* The sequence. No copy: these stops are the mechanism itself. */
   { id: 'inside-the-joint', hold: 0 },

@@ -1,4 +1,5 @@
 import { windowOpacity } from './core/storyline.js';
+import { SHOW_REFERENCES } from './content/med-slides.js';
 import './journeyCopy.css';
 
 /**
@@ -32,7 +33,7 @@ export class JourneyCopy {
       for (const paragraph of item.paragraphs ?? []) {
         element.append(Object.assign(document.createElement('p'), { className: 'journey-copy__text', textContent: paragraph }));
       }
-      if (item.refs?.length) {
+      if (SHOW_REFERENCES && item.refs?.length) {
         const refs = document.createElement('div');
         refs.className = 'journey-copy__refs';
         for (const reference of item.refs) {

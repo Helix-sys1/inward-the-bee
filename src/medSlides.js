@@ -1,4 +1,4 @@
-import { MED_MODEL_CREDIT, MED_REFERENCES, MED_SLIDES, MED_TRANSITION } from './content/med-slides.js';
+import { MED_MODEL_CREDIT, MED_REFERENCES, MED_SLIDES, MED_TRANSITION, SHOW_REFERENCES } from './content/med-slides.js';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -67,7 +67,7 @@ export function renderMedSlides(host, slides = MED_SLIDES) {
     if (slide.after) inner.append(element('p', 'med-slide__text med-slide__after', slide.after));
 
     // The slide's own reference, small and quiet, under the copy.
-    if (slide.refs?.length) {
+    if (SHOW_REFERENCES && slide.refs?.length) {
       const block = element('div', 'med-slide__refs');
       for (const reference of slide.refs) block.append(element('p', 'med-slide__ref', reference));
       inner.append(block);
@@ -79,7 +79,7 @@ export function renderMedSlides(host, slides = MED_SLIDES) {
     // references as one small block.
     if (slide.final) {
       if (MED_TRANSITION) inner.append(element('p', 'med-slide__handoff', MED_TRANSITION));
-      if (MED_REFERENCES?.length) {
+      if (SHOW_REFERENCES && MED_REFERENCES?.length) {
         const block = element('div', 'med-slide__references');
         block.append(element('p', 'med-slide__references-title', 'References'));
         const list = document.createElement('ol');

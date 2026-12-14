@@ -351,30 +351,10 @@ function createChapter(specs, sections) {
     },
   );
 
-  /* The synovial membrane: the lining that wraps the cavity, and the first
-     thing that flares. Its glow sprites are the heat of the inflammation. */
-  /* The lining is the wall of the capsule, cut open towards the reader: a
-     shell that wraps the back and both sides of the cavity and stops short of
-     the front, so the camera looks into the joint rather than through a ring. */
-  // A rim of tissue around the back and both sides of the joint space, with
-  // the front left open: the lining wraps the cavity and the camera looks in
-  // through the gap rather than through a wall across the frame.
-  const membraneGeometry = new THREE.TorusGeometry(1.12, 0.06, 8, 120, Math.PI * 1.15);
-  membraneGeometry.rotateX(Math.PI / 2);
-  membraneGeometry.rotateY(-Math.PI * 0.875);
-  const membrane = new THREE.Mesh(
-    membraneGeometry,
-    new THREE.MeshStandardMaterial({
-      color: 0x2b0c0d,
-      roughness: 0.62,
-      emissive: 0x3a0a09,
-      emissiveIntensity: 0.02,
-      side: THREE.DoubleSide,
-    }),
-  );
-  membrane.scale.set(1.0, 1, 0.72);
-  membrane.position.set(0, 0.0, -0.55);
-  scene.add(membrane);
+  /* The synovial membrane. In the model there is no capsule to deform, and a
+     ring drawn across the cavity reads as a rod through the joint, so the
+     lining is carried by what it does: the deep red glow behind the cavity,
+     the heat around its rim, and the pannus that thickens out of it. */
 
   const heatTexture = glowTexture('rgba(255,140,90,0.85)', 'rgba(255,70,40,0.22)');
   const heat = [];
@@ -607,7 +587,7 @@ function createChapter(specs, sections) {
      the tissue that wraps the back of the joint reads as tissue, not as a
      wall standing in front of it. */
   const liningGlow = [];
-  for (const [x, y, z, scale] of [[0, 0.02, -0.55, 2.9], [-0.85, -0.05, -0.5, 1.9], [0.85, 0.05, -0.5, 1.9]]) {
+  for (const [x, y, z, scale] of [[0, 0.02, -0.5, 3.4], [-0.85, -0.05, -0.45, 2.3], [0.85, 0.05, -0.45, 2.3]]) {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: glowTexture('rgba(220,70,50,0.55)', 'rgba(150,30,24,0.2)'),
       color: 0x9e2a20,
@@ -675,8 +655,8 @@ function createChapter(specs, sections) {
     { text: 'MMPs', beat: 5, anchor: () => mmps[0].position.clone().add(new THREE.Vector3(-0.25, 0.12, 0)) },
     { text: 'Cartilage degradation', beat: 5, anchor: () => new THREE.Vector3(0.95, -0.12, 0.3) },
     { text: 'RANKL', beat: 6, anchor: () => rankl[0].position },
-    { text: 'Osteoclasts', beat: 6, anchor: () => osteoclasts[0].position },
-    { text: 'Joint space narrowing', beat: 7, anchor: () => new THREE.Vector3(0.12, 0.02, 0.22) },
+    { text: 'Osteoclasts', beat: 6, anchor: () => osteoclasts[1].position },
+    { text: 'Joint space narrowing', beat: 7, anchor: () => new THREE.Vector3(-0.15, 0.06, 0.3) },
   ];
   for (const label of LABELS) {
     const node = document.createElement('span');
@@ -838,12 +818,8 @@ function createChapter(specs, sections) {
       }
     }
 
-    // The lining: hotter, and a little thicker, as it inflames.
-    membrane.material.emissiveIntensity = (0.02 + state.inflammation * 0.62) * activity;
-    membrane.material.emissive.setRGB(0.1 + state.inflammation * 0.62, 0.03 + state.inflammation * 0.12, 0.03 + state.inflammation * 0.05);
-    membrane.scale.set(1.0 + state.inflammation * 0.05, 1, 0.7 + state.inflammation * 0.04);
     for (const sprite of liningGlow) {
-      sprite.material.opacity = state.inflammation * (0.22 + 0.1 * pulse);
+      sprite.material.opacity = state.inflammation * (0.34 + 0.12 * pulse);
     }
     for (const sprite of heat) {
       sprite.material.opacity = state.inflammation * activity * (0.16 + 0.1 * pulse) * (0.7 + 0.3 * Math.sin(time * 0.7 + sprite.position.x));

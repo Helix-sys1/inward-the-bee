@@ -5,16 +5,21 @@ import './philosophy.css';
 const root = document.querySelector('#philosophy-experience');
 const stage = document.querySelector('#philosophy-stage');
 
+const smoothstep = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
 function initPhilosophy() {
   if (!root || !stage) return;
 
-  renderPhilosophySlides(document.querySelector('#philosophy-slides'));
+  const slides = renderPhilosophySlides(document.querySelector('#philosophy-slides'));
 
   const BG = 0x05060a;
 
   /* ------------------------------------------------------------------ scene */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(BG, 13, 38);
+  scene.fog = new THREE.Fog(BG, 13, 40);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
 
@@ -25,7 +30,7 @@ function initPhilosophy() {
 
   scene.add(new THREE.AmbientLight(0xffffff, 1));
 
-  /** Soft radial sprite, used for the core glow and the floor pool. */
+  /** Soft radial sprite, used for the core, the halo and the orbit nodes. */
   function glowTexture(inner, mid) {
     const size = 256;
     const canvas = document.createElement('canvas');
@@ -42,9 +47,8 @@ function initPhilosophy() {
     return texture;
   }
 
-  /* The figure: a standing human silhouette, sampled as a point cloud out of a
-     handful of capsules. Nothing is loaded from a file, so the chapter has no
-     asset of its own beyond the code. */
+  /* The person: a standing human silhouette sampled as a point cloud out of a
+     handful of capsules. Nothing is loaded from a file. */
   const BODY_PARTS = [
     { a: [0, 1.52, 0.02], b: [0, 1.52, 0.02], r: 0.135 }, // head
     { a: [0, 1.36, 0], b: [0, 1.38, 0], r: 0.05 }, // neck
@@ -74,7 +78,6 @@ function initPhilosophy() {
         part.a[1] + (part.b[1] - part.a[1]) * t,
         part.a[2] + (part.b[2] - part.a[2]) * t,
       );
-      // A random point inside the capsule's radius, thinned towards the skin.
       let dx = 0;
       let dy = 0;
       let dz = 0;
@@ -97,7 +100,7 @@ function initPhilosophy() {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({
+    return new THREE.Points(geometry, new THREE.PointsMaterial({
       size: 0.019,
       vertexColors: true,
       transparent: true,
@@ -105,8 +108,7 @@ function initPhilosophy() {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
-    });
-    return new THREE.Points(geometry, material);
+    }));
   }
 
   const FIGURE_SCALE = 1.8;
@@ -119,16 +121,92 @@ function initPhilosophy() {
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    opacity: 0.55,
+    opacity: 0.5,
   }));
   core.position.copy(CORE).multiplyScalar(FIGURE_SCALE);
   core.scale.setScalar(1.7 * FIGURE_SCALE);
   scene.add(core);
 
+  /* The case: graph paper behind the person and a clinical grid under its
+     feet. The person rises out of this and leaves it behind. */
+  const latticePoints = [];
+  const line = (x1, y1, z1, x2, y2, z2) => latticePoints.push(x1, y1, z1, x2, y2, z2);
+  const WALL_Z = -3.4;
+  for (let x = -7; x <= 7.001; x += 1) line(x, 0, WALL_Z, x, 5.2, WALL_Z);
+  for (let y = 0; y <= 5.201; y += 0.5) line(-7, y, WALL_Z, 7, y, WALL_Z);
+  for (let x = -10; x <= 10.001; x += 2) line(x, 0, -9, x, 0, 9);
+  for (let z = -9; z <= 9.001; z += 2) line(-10, 0, z, 10, 0, z);
+  const latticeGeometry = new THREE.BufferGeometry();
+  latticeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(latticePoints, 3));
+  const lattice = new THREE.LineSegments(latticeGeometry, new THREE.LineBasicMaterial({
+    color: 0x6f8cc9,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }));
+  scene.add(lattice);
+
+  /* Warm light gathering on the person: dignity, as light rather than framing. */
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexture('rgba(255, 214, 160, 0.9)', 'rgba(255, 176, 104, 0.25)'),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0.2,
+  }));
+  halo.position.copy(CORE).multiplyScalar(FIGURE_SCALE);
+  halo.scale.setScalar(2 * FIGURE_SCALE);
+  scene.add(halo);
+
+  /* The whole person: five dimensions as five distinct layers and orbits
+     around the figure, each one its own ring and its own travelling light. */
+  const DIMENSIONS = [
+    { radius: 1.25, y: 0.55, tilt: 0, color: 0x8fb3ff, speed: 0.16 },
+    { radius: 1.5, y: 1.2, tilt: 0, color: 0x9cc2ff, speed: -0.13 },
+    { radius: 1.75, y: 1.85, tilt: 0, color: 0xb9c9ea, speed: 0.1 },
+    { radius: 2.0, y: 1.45, tilt: 1.15, color: 0xffd7a6, speed: -0.09 },
+    { radius: 2.2, y: 1.45, tilt: -1.0, color: 0xe8eefb, speed: 0.07 },
+  ];
+  const nodeTexture = glowTexture('rgba(255, 255, 255, 0.95)', 'rgba(200, 220, 255, 0.25)');
+  const orbits = DIMENSIONS.map((dimension) => {
+    const group = new THREE.Group();
+    group.position.y = dimension.y;
+    group.rotation.z = dimension.tilt;
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(dimension.radius, 0.007, 6, 200),
+      new THREE.MeshBasicMaterial({
+        color: dimension.color,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    ring.rotation.x = Math.PI / 2;
+    group.add(ring);
+
+    const node = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: nodeTexture,
+      color: dimension.color,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }));
+    node.position.set(dimension.radius, 0, 0);
+    node.scale.setScalar(0.3);
+    group.add(node);
+
+    scene.add(group);
+    return { group, ring, node, speed: dimension.speed };
+  });
+
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(70, 70),
     new THREE.MeshBasicMaterial({
-      map: glowTexture('rgba(120, 158, 255, 0.5)', 'rgba(60, 84, 150, 0.16)'),
+      map: glowTexture('rgba(120, 158, 255, 0.42)', 'rgba(60, 84, 150, 0.14)'),
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -137,56 +215,6 @@ function initPhilosophy() {
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = 0.005;
   scene.add(floor);
-
-  /* Thresholds: rectangular frames the camera passes through on its way in.
-     They shrink as they come closer, so the space reads as depth, not a room. */
-  const thresholds = [];
-  const FRAMES = 7;
-  for (let i = 0; i < FRAMES; i += 1) {
-    const t = i / (FRAMES - 1);
-    const width = 6.2 - 3.6 * t;
-    const height = 4.6 - 2.3 * t;
-    const z = 13.5 - 9 * t;
-    const corners = [
-      -width / 2, 0, 0, width / 2, 0, 0,
-      width / 2, 0, 0, width / 2, height, 0,
-      width / 2, height, 0, -width / 2, height, 0,
-      -width / 2, height, 0, -width / 2, 0, 0,
-    ];
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3));
-    const frame = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-      color: 0x8fadff,
-      transparent: true,
-      opacity: 0.34 - 0.24 * t,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    }));
-    frame.position.z = z;
-    frame.userData.baseOpacity = frame.material.opacity;
-    scene.add(frame);
-    thresholds.push(frame);
-  }
-
-  /* Three rings around the figure: the person held inside something wider. */
-  const rings = [];
-  for (let i = 0; i < 3; i += 1) {
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry((0.8 + i * 0.25) * FIGURE_SCALE, 0.005 * FIGURE_SCALE, 6, 160),
-      new THREE.MeshBasicMaterial({
-        color: i === 1 ? 0xffd7a6 : 0x8fadff,
-        transparent: true,
-        opacity: 0.26 - i * 0.05,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
-    ring.position.y = 0.95 * FIGURE_SCALE;
-    ring.rotation.x = Math.PI / 2 + (i - 1) * 0.22;
-    ring.rotation.z = i * 0.5;
-    scene.add(ring);
-    rings.push(ring);
-  }
 
   /* Dust: the only thing that keeps the empty space alive. */
   const DUST = 900;
@@ -210,14 +238,12 @@ function initPhilosophy() {
   scene.add(dust);
 
   /* ----------------------------------------------------------------- camera */
-  /* One keyframe per slide. The scroll picks the segment; the position and the
-     look-at point are both interpolated along a smooth curve, so the camera
-     keeps moving between slides instead of jumping. */
+  /* One keyframe per slide: the camera comes in as the argument moves from
+     the case, through dignity, to the whole person. */
   const CAMERA_PATH = [
-    [0, 1.6, 16.2],
-    [0, 1.5, 11.4],
-    [0, 1.4, 7.6],
-    [0, 1.32, 5.0],
+    [0, 1.75, 17],
+    [0, 1.6, 13],
+    [0, 1.5, 10.5],
   ];
   const positionCurve = new THREE.CatmullRomCurve3(CAMERA_PATH.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5);
 
@@ -238,8 +264,6 @@ function initPhilosophy() {
   }
 
   function updateCamera(time) {
-    // Catmull-Rom needs n-1 segments, and the curve is parameterised 0..1
-    // across all of them, so progress maps straight onto it.
     camera.position.copy(positionCurve.getPoint(progress));
     if (narrow) {
       // A phone screen is tall and thin: step back so the figure still fits.
@@ -249,7 +273,6 @@ function initPhilosophy() {
     // and the left column stays clear for the text. On a phone the figure sits
     // behind the copy instead, with a wash under it.
     look.set(narrow ? 0 : -0.13 * camera.position.z, narrow ? 1.35 : 1.5, 0);
-    // A little life while the reader stops to read.
     if (motion > 0.5) {
       camera.position.x += Math.sin(time * 0.32) * 0.09;
       camera.position.y += Math.sin(time * 0.47 + 1.1) * 0.05;
@@ -281,6 +304,34 @@ function initPhilosophy() {
     progress = chapterProgress();
     updateCamera(time);
 
+    // Position within the argument: 0 on the first slide, slides.length-1 on
+    // the last. Each element of the scene belongs to one step of it.
+    const step = progress * Math.max(1, slides.length - 1);
+
+    // The person rises out of the case and leaves the grid behind.
+    const rise = 1 - smoothstep(0.05, 0.8, step);
+    figure.position.y = -1.5 * rise;
+    core.position.y = CORE.y * FIGURE_SCALE - 1.5 * rise;
+    halo.position.y = core.position.y;
+    lattice.material.opacity = 0.05 + 0.4 * (1 - smoothstep(0.25, 1.1, step));
+
+    // Warm light gathers on the person as the framing recedes.
+    const dignity = smoothstep(0.95, 1.7, step);
+    halo.material.opacity = 0.16 + 0.62 * dignity;
+    halo.scale.setScalar(FIGURE_SCALE * (1.7 + 1.1 * dignity));
+    core.material.opacity = 0.4 + 0.28 * dignity + Math.sin(time * 0.8) * 0.06 * motion;
+
+    // The five dimensions arrive as layers and orbits around the figure.
+    const whole = smoothstep(1.7, 2.15, step);
+    for (let i = 0; i < orbits.length; i += 1) {
+      const orbit = orbits[i];
+      orbit.group.rotation.y += delta * orbit.speed * motion * (0.35 + whole);
+      orbit.group.scale.setScalar(0.9 + 0.1 * whole);
+      orbit.ring.material.opacity = whole * (0.36 - i * 0.03);
+      orbit.node.material.opacity = whole * 0.85;
+      orbit.node.scale.setScalar(0.3 * (0.6 + 0.4 * whole));
+    }
+
     figure.rotation.y = Math.sin(time * 0.12) * 0.12 * motion;
     const breath = 1 + Math.sin(time * 0.9) * 0.012 * motion;
     figure.scale.set(
@@ -288,17 +339,7 @@ function initPhilosophy() {
       FIGURE_SCALE * (1 + Math.sin(time * 0.9 + 0.4) * 0.01 * motion),
       FIGURE_SCALE * breath,
     );
-    core.material.opacity = 0.45 + Math.sin(time * 0.8) * 0.1 * motion;
 
-    // A threshold the camera has reached fades out, so no line ever cuts
-    // across the frame while the reader is reading.
-    for (const threshold of thresholds) {
-      const ahead = camera.position.z - threshold.position.z;
-      threshold.material.opacity = threshold.userData.baseOpacity * Math.min(1, Math.max(0, ahead / 1.2));
-    }
-    for (let i = 0; i < rings.length; i += 1) {
-      rings[i].rotation.z += delta * (0.05 + i * 0.02) * motion;
-    }
     dust.rotation.y += delta * 0.012 * motion;
 
     renderer.render(scene, camera);

@@ -192,7 +192,7 @@ body.is-philosophy-active .philosophy-stage { opacity: 1; visibility: visible; }
     z-index: -1;
     border-radius: 10px;
     pointer-events: none;
-    background: radial-gradient(120% 100% at 22% 42%, rgba(4, 6, 14, 0.9), rgba(4, 6, 14, 0.55) 55%, rgba(4, 6, 14, 0) 82%);
+    background: radial-gradient(120% 100% at 22% 42%, rgba(4, 6, 14, 0.84), rgba(4, 6, 14, 0.46) 55%, rgba(4, 6, 14, 0) 82%);
   }
 }
 

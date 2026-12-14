@@ -307,17 +307,20 @@ function initPhilosophy() {
     // Position within the argument: 0 on the first slide, slides.length-1 on
     // the last. Each element of the scene belongs to one step of it.
     const step = progress * Math.max(1, slides.length - 1);
+    // A phone screen is small and the copy sits over the scene, so the scene
+    // is pushed a little brighter there to stay readable through the wash.
+    const boost = narrow ? 1.45 : 1;
 
     // The person rises out of the case and leaves the grid behind.
     const rise = 1 - smoothstep(0.05, 0.8, step);
     figure.position.y = -1.5 * rise;
     core.position.y = CORE.y * FIGURE_SCALE - 1.5 * rise;
     halo.position.y = core.position.y;
-    lattice.material.opacity = 0.05 + 0.5 * (1 - smoothstep(0.25, 1.1, step));
+    lattice.material.opacity = (0.05 + 0.5 * (1 - smoothstep(0.25, 1.1, step))) * boost;
 
     // Warm light gathers on the person as the framing recedes.
     const dignity = smoothstep(0.95, 1.7, step);
-    halo.material.opacity = 0.16 + 0.62 * dignity;
+    halo.material.opacity = (0.16 + 0.62 * dignity) * boost;
     halo.scale.setScalar(FIGURE_SCALE * (1.7 + 1.1 * dignity));
     core.material.opacity = 0.4 + 0.28 * dignity + Math.sin(time * 0.8) * 0.06 * motion;
 
@@ -327,8 +330,8 @@ function initPhilosophy() {
       const orbit = orbits[i];
       orbit.group.rotation.y += delta * orbit.speed * motion * (0.35 + whole);
       orbit.group.scale.setScalar(0.9 + 0.1 * whole);
-      orbit.ring.material.opacity = whole * (0.55 - i * 0.04);
-      orbit.node.material.opacity = whole * 0.85;
+      orbit.ring.material.opacity = whole * (0.55 - i * 0.04) * boost;
+      orbit.node.material.opacity = whole * 0.85 * boost;
       orbit.node.scale.setScalar(0.42 * (0.6 + 0.4 * whole));
     }
 

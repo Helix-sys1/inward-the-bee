@@ -1,0 +1,98 @@
+@import url('https://fonts.cdnfonts.com/css/devil-breeze');
+@import url('https://fonts.cdnfonts.com/css/poppins');
+@import url('https://fonts.cdnfonts.com/css/bimbo');
+
+.bee-experience {
+  position: relative;
+  isolation: isolate;
+  background-color: #1b1b1b;
+  background-image: url('./assets/bee/bg.png'), repeating-linear-gradient(to right, transparent 0 500px, #73814b33 500px 501px);
+  background-size: 100% auto, auto;
+  color: #eef8ce;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  overflow: clip;
+}
+.bee-section {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+.bee-content-fit {
+  width: min(1200px, 90vw);
+  margin: auto;
+  min-height: 100vh;
+  position: relative;
+  padding-block: 10em;
+}
+.bee-title {
+  color: #d1ff48;
+  font-size: clamp(3rem, 11vw, 11em);
+  font-family: 'devil breeze', sans-serif;
+  font-weight: bold;
+  position: relative;
+  text-align: center;
+  z-index: 2;
+}
+.bee-title::before {
+  content: attr(data-before);
+  position: absolute;
+  top: .5em;
+  inset: .66em 0 0;
+  z-index: -1;
+  color: #445022;
+}
+.bee-decorate { position: absolute; pointer-events: none; z-index: 1; }
+.bee-scroll-note {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  letter-spacing: .25em;
+  font-size: 10px;
+  z-index: 3;
+}
+#bee-intro .bee-content-fit { display: flex; gap: 10%; justify-content: space-between; align-items: center; }
+.bee-number { font-family: 'devil breeze', sans-serif; font-size: clamp(5rem, 15vw, 15em); font-weight: bold; line-height: 1; }
+.bee-description { max-width: 680px; position: relative; z-index: 3; }
+.bee-description p { color: #d7dfb9; line-height: 1.9; margin-top: 1.2em; max-width: 58ch; }
+.bee-heading { font-family: 'devil breeze', sans-serif; font-size: clamp(2rem, 5vw, 5em); font-weight: bold; line-height: 1.05; }
+#bee-description .bee-content-fit { padding-right: 25%; }
+#bee-description .bee-number { font-size: clamp(4rem, 8vw, 8em); }
+.bee-leaf-last { width: min(70vw, 900px); bottom: 0; right: 0; z-index: 1; }
+.bee-contact-content { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.bee-back-to-top { display: inline-block; margin-top: 2.5rem; color: #d1ff48; text-decoration: none; letter-spacing: .16em; border-bottom: 1px solid currentColor; padding-bottom: .5rem; }
+.bee-stage { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s ease; }
+.bee-stage canvas { display: block; width: 100%; height: 100%; }
+body.is-bee-active .note,
+body.is-bee-active .scale,
+body.is-bee-active .captions,
+body.is-bee-active .hotspots,
+body.is-bee-active .fact,
+body.is-bee-active .debug-hud,
+body.is-bee-active #webgl,
+body.is-bee-active .brand,
+body.is-bee-active #sound-toggle,
+body.is-bee-active #scroll-hint { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s ease; }
+body.is-bee-active .bee-stage { opacity: 1; visibility: visible; }
+@media (max-width: 767px) {
+  #bee-intro .bee-content-fit { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2rem; }
+  #bee-description .bee-content-fit { padding-right: 5vw; }
+  .bee-section .bee-content-fit { padding-block: 7em; }
+  .bee-number { font-size: 5em; }
+  .bee-description { max-width: 100%; }
+  .bee-leaf-last { width: 90vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bee-stage { transition: none; }
+}
+.bee-contact-table { width: min(800px, 90vw); padding-top: 2em; font-size: clamp(1rem, 2vw, 2em); margin: auto; border-collapse: collapse; }
+.bee-contact-table td { padding: .5em .35em; border-bottom: 1px dashed #445022; }
+.bee-contact-table td:first-child { text-align: left; font-weight: 500; }
+.bee-contact-table td:last-child { text-align: right; font-weight: 200; }
+.bee-contact-table a { color: #d1ff48; }
+.bee-sign { font-family: 'Bimbo', sans-serif; font-size: clamp(2rem, 8vw, 8em); margin-top: .35em; }

@@ -1,4 +1,4 @@
-import { MED_REFERENCES, MED_SLIDES, MED_TRANSITION } from './content/med-slides.js';
+import { MED_MODEL_CREDIT, MED_REFERENCES, MED_SLIDES, MED_TRANSITION } from './content/med-slides.js';
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -89,6 +89,7 @@ export function renderMedSlides(host, slides = MED_SLIDES) {
         block.append(list);
         inner.append(block);
       }
+      if (MED_MODEL_CREDIT) inner.append(element('p', 'med-slide__credit', MED_MODEL_CREDIT));
     }
 
     if (inner.childElementCount) {

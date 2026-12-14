@@ -91,6 +91,15 @@ export const MED_SLIDES = [
 export const MED_TRANSITION = 'Now Dr Ahmed takes the psychological side.';
 
 /**
+ * The credit for the anatomy model the chapter's joint is built from. Its
+ * licence (CC BY-SA 2.1 Japan) requires the attribution to travel with the
+ * model, so it is rendered in small type at the very end of the chapter, and
+ * it also names the changes made for this page.
+ */
+export const MED_MODEL_CREDIT =
+  'Knee model: BodyParts3D (FMA24474 femur, FMA24477 tibia, FMA24480 fibula, FMA24486 patella), © The Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan, via the right-knee mesh adaptation by Ronald Barreto (drronaldbarreto.com/knee-assets). Changes on this page: materials replaced, kneecap and ligaments removed from the view, joint space opened for the sequence. This adaptation is shared under CC BY-SA 2.1 Japan.';
+
+/**
  * The chapter's references, rendered as one small block at the very end, after
  * the hand-off line. Checked by Housam against PubMed and the DOI on 14
  * December 2026.

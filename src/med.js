@@ -1,6 +1,9 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MED_SLIDES } from './content/med-slides.js';
 import { renderMedSlides } from './medSlides.js';
+import kneeUrl from './assets/knee/right-knee.glb?url';
 import './med.css';
 
 const root = document.querySelector('#med-experience');
@@ -8,8 +11,9 @@ const stage = document.querySelector('#med-stage');
 
 /* The Medicine chapter: one continuous scene of a joint, running the disease
    from the first beat to the last while the scroll moves the camera inside it.
-   Every object is generated in code - no model, no image, no video - so the
-   chapter borrows nothing from the reference clip and carries its own assets. */
+   The bones are a real anatomical model of the right knee, loaded from glTF
+   (src/assets/knee/right-knee.glb, credited at the end of the chapter); the
+   lining, the pannus, the cells and the enzymes are generated in code. */
 
 const BG = 0x0a0406;
 const BG_INFLAMED = 0x160608;
@@ -90,40 +94,24 @@ function antibodyTexture() {
   return texture;
 }
 
-/** Bone: mottled ivory, drawn once into a canvas and used as the map. */
-function boneTexture() {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#e3d4bd';
-  ctx.fillRect(0, 0, size, size);
-  // Coarse blotches, then finer pores: enough to read as mineral, not marble.
-  for (let i = 0; i < 220; i += 1) {
-    const r = 6 + Math.random() * 46;
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-    const tone = Math.random() > 0.5 ? '150,128,104' : '245,236,220';
-    g.addColorStop(0, `rgba(${tone},${0.05 + Math.random() * 0.12})`);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.save();
-    ctx.translate(Math.random() * size, Math.random() * size);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  for (let i = 0; i < 2600; i += 1) {
-    ctx.fillStyle = `rgba(120,98,78,${0.03 + Math.random() * 0.09})`;
-    ctx.beginPath();
-    ctx.arc(Math.random() * size, Math.random() * size, 0.6 + Math.random() * 1.8, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(2, 2);
-  return texture;
+/** Bone: the model carries no UVs, so the mineral mottling is done in the
+ *  shader from world position rather than from a texture map. */
+function mottleBone(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = `varying vec3 vWPos;\n${shader.vertexShader}`.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n  vWPos = (modelMatrix * vec4(position, 1.0)).xyz;',
+    );
+    shader.fragmentShader = `varying vec3 vWPos;\n${NOISE_GLSL}\n${shader.fragmentShader}`.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+  float grain = fbm3(vWPos * 9.0);
+  diffuseColor.rgb *= 0.74 + 0.44 * grain;
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.74, 0.66, 0.56), smoothstep(0.38, 0.72, fbm3(vWPos * 2.4)));`,
+    );
+  };
+  material.needsUpdate = true;
+  return material;
 }
 
 /* ------------------------------------------------------------------- shaders */
@@ -193,7 +181,7 @@ ${pitLine}
         `#include <emissivemap_fragment>
   totalEmissiveRadiance += vec3(${rim[0].toFixed(2)}, ${rim[1].toFixed(2)}, ${rim[2].toFixed(2)}) * gRim * ${rimPower.toFixed(2)};
   float sheen = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 3.0);
-  totalEmissiveRadiance += vec3(0.30, 0.46, 0.60) * sheen * 0.6;
+  totalEmissiveRadiance += vec3(0.24, 0.38, 0.50) * sheen * 0.25;
   diffuseColor.rgb *= 0.88 + 0.24 * fbm3(vWPos * 16.0);`,
       );
     material.userData.shader = shader;
@@ -247,81 +235,145 @@ function createChapter(specs, sections) {
   rim.position.set(-4, 1, -5);
   scene.add(rim);
 
-  /* The bones. Two condyles facing each other across the cavity; each carries
-     its own cartilage cap, so narrowing closes the gap with the cartilage. */
-  const boneMap = boneTexture();
-  const boneMaterial = new THREE.MeshStandardMaterial({
-    map: boneMap,
-    color: 0xe6d6bd,
-    roughness: 0.82,
-    metalness: 0.02,
+  /* The bones: a real anatomical model of the right knee - femur, tibia,
+     fibula, the articular cartilage of each and the two menisci - loaded as
+     glTF. Its geometry is BodyParts3D, credited at the end of the chapter.
+     The disease stays this chapter's own work: the cartilage keeps the
+     erodible material, and the lining, pannus, cells and enzymes are added
+     around the model rather than baked into it. */
+  const boneMaterial = mottleBone(new THREE.MeshStandardMaterial({
+    color: 0xe4d5bd,
+    roughness: 0.92,
+    metalness: 0.0,
+  }));
+  const meniscusMaterial = new THREE.MeshStandardMaterial({
+    color: 0xc9ab8c,
+    roughness: 0.78,
+    metalness: 0.0,
+    emissive: 0x140c06,
+    emissiveIntensity: 0.15,
   });
+  const patellaMaterial = boneMaterial.clone();
+  patellaMaterial.transparent = true;
 
   const cartilageUniforms = { uErosion: { value: 0 } };
   const cartilageMaterial = makeErodible(
     new THREE.MeshStandardMaterial({
-      color: 0xcfe6f2,
-      roughness: 0.34,
-      metalness: 0.04,
-      emissive: 0x101c26,
-      emissiveIntensity: 0.3,
+      color: 0xa9c8da,
+      roughness: 0.42,
+      metalness: 0.02,
+      emissive: 0x0c1620,
+      emissiveIntensity: 0.25,
     }),
     cartilageUniforms,
     { scale: 9.0, rim: [1.0, 0.55, 0.42], rimPower: 0.45, rimWidth: 0.03, centreWear: true },
   );
 
-  const femur = new THREE.Group();
-  const femurBone = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), boneMaterial);
-  femurBone.scale.set(1.9, 0.85, 1.5);
-  femur.add(femurBone);
-  const femurCartilage = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 96, 48, 0, Math.PI * 2, Math.PI * 0.76, Math.PI * 0.24),
-    cartilageMaterial,
-  );
-  femurCartilage.scale.set(1.925, 0.875, 1.525);
-  femur.add(femurCartilage);
-  femur.position.y = 2.55;
-  scene.add(femur);
+  /* The model's origin sits a little below the joint line and a little off
+     its centre; this puts the joint space at (0,0,0), so the camera path and
+     every layer around it keep their bearings. */
+  const JOINT_OFFSET = new THREE.Vector3(-0.05, 0.28, 0.15);
 
-  const tibia = new THREE.Group();
-  const tibiaBone = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), boneMaterial);
-  tibiaBone.scale.set(1.9, 0.72, 1.5);
-  tibia.add(tibiaBone);
-  const tibiaCartilage = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 96, 48, 0, Math.PI * 2, 0, Math.PI * 0.24),
-    cartilageMaterial,
-  );
-  tibiaCartilage.scale.set(1.925, 0.745, 1.525);
-  tibia.add(tibiaCartilage);
-  tibia.position.y = -2.95;
-  scene.add(tibia);
+  /* The two bones are held apart so the cavity can be seen into at all. At
+     the last beat the offset reaches zero and the joint sits at its real
+     spacing, which is what joint-space narrowing actually looks like. */
+  const JOINT_OPEN = 0.26;
 
-  const FEMUR_Y = femur.position.y;
-  const TIBIA_Y = tibia.position.y;
+  const femurGroup = new THREE.Group();
+  const tibiaGroup = new THREE.Group();
+  femurGroup.position.y = JOINT_OPEN;
+  tibiaGroup.position.y = -JOINT_OPEN;
+  scene.add(femurGroup, tibiaGroup);
+
+  const patellaParts = [];
+
+  const nodeKey = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+
+  function buildJoint(model) {
+    const parts = new Map();
+    model.traverse((node) => {
+      const key = nodeKey(node.name || '');
+      if (key && !parts.has(key)) parts.set(key, node);
+    });
+    const take = (name) => parts.get(nodeKey(name)) ?? null;
+    const dress = (node, material) => node?.traverse((child) => {
+      if (child.isMesh) child.material = material;
+    });
+
+    const femur = take('Femur');
+    const tibia = take('Tibia');
+    const fibula = take('Fibula');
+    const patella = take('Patella');
+    const femurCartilage = take('Femur articular cartilage');
+    const tibiaCartilage = take('Tibia articular cartilage');
+    const patellaCartilage = take('Patella articular cartilage');
+    const medialMeniscus = take('Medial meniscus');
+    const lateralMeniscus = take('Lateral meniscus');
+
+    for (const node of [femur, tibia, fibula]) dress(node, boneMaterial);
+    for (const node of [femurCartilage, tibiaCartilage]) dress(node, cartilageMaterial);
+    for (const node of [medialMeniscus, lateralMeniscus]) dress(node, meniscusMaterial);
+    dress(patella, patellaMaterial);
+    dress(patellaCartilage, patellaMaterial);
+
+    const lift = (node) => {
+      if (!node) return;
+      node.position.copy(JOINT_OFFSET);
+      return node;
+    };
+
+    for (const node of [femur, femurCartilage]) {
+      if (node) femurGroup.add(lift(node));
+    }
+    for (const node of [tibia, fibula, tibiaCartilage, medialMeniscus, lateralMeniscus]) {
+      if (node) tibiaGroup.add(lift(node));
+    }
+
+    /* The kneecap and the four ligaments sit in front of the cavity, and the
+       cavity is what the camera has to see into. The kneecap stays for the
+       opening shot and fades as the camera comes in; the ligaments are left
+       out, because a cut-away that kept them would hide the lining. */
+    for (const node of [patella, patellaCartilage]) {
+      if (!node) continue;
+      femurGroup.add(lift(node));
+      patellaParts.push(node);
+    }
+  }
+
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
+    kneeUrl,
+    (gltf) => buildJoint(gltf.scene),
+    undefined,
+    (error) => {
+      // The chapter still reads without the bones: the copy and the mechanism
+      // layers do not depend on them.
+      console.error('[med] the knee model failed to load', error);
+    },
+  );
 
   /* The synovial membrane: the lining that wraps the cavity, and the first
      thing that flares. Its glow sprites are the heat of the inflammation. */
   /* The lining is the wall of the capsule, cut open towards the reader: a
      shell that wraps the back and both sides of the cavity and stops short of
      the front, so the camera looks into the joint rather than through a ring. */
-  const membraneGeometry = new THREE.TorusGeometry(2.9, 0.16, 16, 200, Math.PI * 1.2);
-  // Turn the arc's opening towards the reader, then lay the ring flat, so the
-  // lining wraps the back and both sides of the joint and the camera looks in
-  // through the gap instead of through a bar across the frame.
-  membraneGeometry.rotateZ(Math.PI * 0.9);
+  // A rim of tissue around the back and both sides of the joint space, with
+  // the front left open: the lining wraps the cavity and the camera looks in
+  // through the gap rather than through a wall across the frame.
+  const membraneGeometry = new THREE.TorusGeometry(1.12, 0.06, 8, 120, Math.PI * 1.15);
   membraneGeometry.rotateX(Math.PI / 2);
+  membraneGeometry.rotateY(-Math.PI * 0.875);
   const membrane = new THREE.Mesh(
     membraneGeometry,
     new THREE.MeshStandardMaterial({
-      color: 0x4a1a1b,
+      color: 0x2b0c0d,
       roughness: 0.62,
-      emissive: 0x3d0f0c,
-      emissiveIntensity: 0.35,
+      emissive: 0x3a0a09,
+      emissiveIntensity: 0.02,
       side: THREE.DoubleSide,
     }),
   );
-  membrane.scale.set(1.02, 1, 0.94);
-  membrane.position.y = -0.25;
+  membrane.scale.set(1.0, 1, 0.72);
+  membrane.position.set(0, 0.0, -0.55);
   scene.add(membrane);
 
   const heatTexture = glowTexture('rgba(255,140,90,0.85)', 'rgba(255,70,40,0.22)');
@@ -336,8 +388,8 @@ function createChapter(specs, sections) {
       opacity: 0,
     }));
     const angle = (i / 14) * Math.PI * 2;
-    sprite.position.set(Math.cos(angle) * 3.15, -0.25 + Math.sin(i * 1.7) * 0.5, Math.sin(angle) * 2.9);
-    sprite.scale.setScalar(1.0 + (i % 3) * 0.3);
+    sprite.position.set(Math.cos(angle) * 1.5, Math.sin(i * 1.7) * 0.3, Math.sin(angle) * 1.0);
+    sprite.scale.setScalar(0.46 + (i % 3) * 0.14);
     scene.add(sprite);
     heat.push(sprite);
   }
@@ -352,11 +404,11 @@ function createChapter(specs, sections) {
   });
   const pannus = [];
   const PANNUS_SPEC = [
-    { pos: [1.78, -0.35, 0.9], scale: 0.5, seed: 1.3 },
-    { pos: [0.95, -0.15, -1.4], scale: 0.42, seed: 2.7 },
-    { pos: [-1.72, -0.45, 0.6], scale: 0.46, seed: 4.1 },
-    { pos: [0.2, 0.1, 1.55], scale: 0.38, seed: 5.9 },
-    { pos: [1.35, 0.45, -1.0], scale: 0.32, seed: 7.2 },
+    { pos: [1.05, -0.08, 0.34], scale: 0.15, seed: 1.3 },
+    { pos: [0.72, 0.12, -0.46], scale: 0.13, seed: 2.7 },
+    { pos: [-0.96, -0.12, 0.3], scale: 0.14, seed: 4.1 },
+    { pos: [0.06, 0.06, 0.6], scale: 0.11, seed: 5.9 },
+    { pos: [0.86, 0.18, -0.28], scale: 0.1, seed: 7.2 },
   ];
   for (const spec of PANNUS_SPEC) {
     const mesh = new THREE.Mesh(lumpyGeometry(1, 6, 0.3, spec.seed), pannusMaterial);
@@ -382,13 +434,13 @@ function createChapter(specs, sections) {
       opacity: 0,
     }));
     const angle = Math.random() * Math.PI * 2;
-    const radius = 0.5 + Math.random() * 1.35;
+    const radius = 0.2 + Math.random() * 0.92;
     sprite.position.set(
       Math.cos(angle) * radius,
-      -1.85 + Math.random() * 3.1,
-      Math.sin(angle) * radius * 0.8,
+      -0.42 + Math.random() * 0.92,
+      Math.sin(angle) * radius * 0.62,
     );
-    const size = 0.24 + Math.random() * 0.2;
+    const size = 0.11 + Math.random() * 0.09;
     sprite.scale.setScalar(size);
     sprite.userData = {
       base: sprite.position.clone(),
@@ -416,13 +468,13 @@ function createChapter(specs, sections) {
       opacity: 0,
     }));
     const angle = Math.random() * Math.PI * 2;
-    const radius = 0.3 + Math.random() * 1.5;
+    const radius = 0.15 + Math.random() * 1.02;
     sprite.position.set(
       Math.cos(angle) * radius,
-      -1.9 + Math.random() * 3.2,
-      Math.sin(angle) * radius * 0.85,
+      -0.45 + Math.random() * 0.98,
+      Math.sin(angle) * radius * 0.62,
     );
-    const size = 0.16 + Math.random() * 0.12;
+    const size = 0.075 + Math.random() * 0.055;
     sprite.scale.setScalar(size);
     sprite.userData = {
       base: sprite.position.clone(),
@@ -440,12 +492,12 @@ function createChapter(specs, sections) {
   const cytokinePositions = new Float32Array(CYTOKINE_COUNT * 3);
   const cytokineVelocity = new Float32Array(CYTOKINE_COUNT * 3);
   for (let i = 0; i < CYTOKINE_COUNT; i += 1) {
-    cytokinePositions[i * 3] = (Math.random() - 0.5) * 3.4;
-    cytokinePositions[i * 3 + 1] = -1.9 + Math.random() * 3.2;
-    cytokinePositions[i * 3 + 2] = (Math.random() - 0.5) * 2.6;
-    cytokineVelocity[i * 3] = (Math.random() - 0.5) * 0.16;
-    cytokineVelocity[i * 3 + 1] = (Math.random() - 0.5) * 0.12;
-    cytokineVelocity[i * 3 + 2] = (Math.random() - 0.5) * 0.14;
+    cytokinePositions[i * 3] = (Math.random() - 0.5) * 2.2;
+    cytokinePositions[i * 3 + 1] = -0.45 + Math.random() * 1.0;
+    cytokinePositions[i * 3 + 2] = (Math.random() - 0.5) * 1.6;
+    cytokineVelocity[i * 3] = (Math.random() - 0.5) * 0.11;
+    cytokineVelocity[i * 3 + 1] = (Math.random() - 0.5) * 0.08;
+    cytokineVelocity[i * 3 + 2] = (Math.random() - 0.5) * 0.09;
   }
   const cytokineGeometry = new THREE.BufferGeometry();
   cytokineGeometry.setAttribute('position', new THREE.BufferAttribute(cytokinePositions, 3));
@@ -477,15 +529,16 @@ function createChapter(specs, sections) {
     // Two bands: the femoral and the tibial cartilage face.
     const upper = i % 2 === 0;
     const angle = Math.random() * Math.PI * 2;
-    const radius = Math.random() * 1.5;
+    const radius = 0.22 + Math.random() * 0.88;
     sprite.position.set(
       Math.cos(angle) * radius,
-      upper ? 1.62 + Math.random() * 0.2 : -2.15 - Math.random() * 0.2,
-      Math.sin(angle) * radius * 0.85,
+      upper ? 0.02 + Math.random() * 0.06 : 0.02 + Math.random() * 0.06,
+      Math.sin(angle) * radius * 0.62,
     );
-    sprite.scale.setScalar(0.05 + Math.random() * 0.035);
+    sprite.scale.setScalar(0.03 + Math.random() * 0.022);
     sprite.userData = { phase: Math.random() * Math.PI * 2, base: sprite.position.clone() };
-    scene.add(sprite);
+    // Each band rides the bone whose cartilage it is eating.
+    (upper ? femurGroup : tibiaGroup).add(sprite);
     mmps.push(sprite);
   }
 
@@ -498,17 +551,17 @@ function createChapter(specs, sections) {
   });
   const osteoclasts = [];
   const OSTEOCLAST_SPEC = [
-    { pos: [0.85, -2.18, 0.25], scale: 0.3, seed: 1.1 },
-    { pos: [1.15, -2.32, -0.35], scale: 0.25, seed: 2.3 },
-    { pos: [-0.95, -2.12, 0.4], scale: 0.27, seed: 3.7 },
-    { pos: [-0.55, -2.28, -0.5], scale: 0.21, seed: 4.9 },
+    { pos: [0.6, -0.03, 0.16], scale: 0.11, seed: 1.1 },
+    { pos: [0.8, -0.05, -0.12], scale: 0.09, seed: 2.3 },
+    { pos: [-0.64, -0.03, 0.2], scale: 0.1, seed: 3.7 },
+    { pos: [-0.4, -0.05, -0.16], scale: 0.08, seed: 4.9 },
   ];
   for (const spec of OSTEOCLAST_SPEC) {
     const mesh = new THREE.Mesh(lumpyGeometry(1, 4, 0.32, spec.seed), osteoclastMaterial);
     mesh.position.set(...spec.pos);
     mesh.userData.target = spec.scale;
     mesh.scale.setScalar(0.001);
-    scene.add(mesh);
+    tibiaGroup.add(mesh);
     osteoclasts.push(mesh);
   }
 
@@ -522,9 +575,9 @@ function createChapter(specs, sections) {
       side: THREE.DoubleSide,
     }),
   );
-  crater.position.set(0.95, -2.24, -0.05);
-  crater.scale.set(1, 0.55, 1);
-  scene.add(crater);
+  crater.position.set(0.66, -0.05, 0.02);
+  crater.scale.set(0.34, 0.19, 0.34);
+  tibiaGroup.add(crater);
 
   /* RANKL: the signal travelling from the lining to the osteoclasts. */
   const ranklMap = glowTexture('rgba(255,225,160,0.95)', 'rgba(255,170,80,0.3)');
@@ -539,8 +592,8 @@ function createChapter(specs, sections) {
       opacity: 0,
     }));
     const side = i % 2 === 0 ? 1 : -1;
-    sprite.position.set(side * (0.5 + Math.random() * 0.9), -0.6 - Math.random() * 1.1, (Math.random() - 0.5) * 1.2);
-    sprite.scale.setScalar(0.075 + Math.random() * 0.05);
+    sprite.position.set(side * (0.35 + Math.random() * 0.62), 0.12 + Math.random() * 0.42, (Math.random() - 0.5) * 0.8);
+    sprite.scale.setScalar(0.042 + Math.random() * 0.028);
     sprite.userData = {
       start: sprite.position.clone(),
       phase: Math.random() * Math.PI * 2,
@@ -548,6 +601,25 @@ function createChapter(specs, sections) {
     };
     scene.add(sprite);
     rankl.push(sprite);
+  }
+
+  /* The lining, seen through the joint: a deep red glow behind the cavity so
+     the tissue that wraps the back of the joint reads as tissue, not as a
+     wall standing in front of it. */
+  const liningGlow = [];
+  for (const [x, y, z, scale] of [[0, 0.02, -0.55, 2.9], [-0.85, -0.05, -0.5, 1.9], [0.85, 0.05, -0.5, 1.9]]) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: glowTexture('rgba(220,70,50,0.55)', 'rgba(150,30,24,0.2)'),
+      color: 0x9e2a20,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0,
+    }));
+    sprite.position.set(x, y, z);
+    sprite.scale.setScalar(scale);
+    scene.add(sprite);
+    liningGlow.push(sprite);
   }
 
   /* Synovial fluid: a few wide, faint puffs so the cavity has depth. */
@@ -561,8 +633,8 @@ function createChapter(specs, sections) {
       blending: THREE.AdditiveBlending,
       opacity: 0.1,
     }));
-    sprite.position.set((Math.random() - 0.5) * 2.4, -1.6 + Math.random() * 2.8, (Math.random() - 0.5) * 1.6);
-    sprite.scale.setScalar(3.4 + Math.random() * 2.2);
+    sprite.position.set((Math.random() - 0.5) * 1.7, -0.32 + Math.random() * 0.8, (Math.random() - 0.5) * 1.1);
+    sprite.scale.setScalar(1.45 + Math.random() * 0.9);
     scene.add(sprite);
   }
 
@@ -570,9 +642,9 @@ function createChapter(specs, sections) {
   const DUST = 700;
   const dustPositions = new Float32Array(DUST * 3);
   for (let i = 0; i < DUST; i += 1) {
-    dustPositions[i * 3] = (Math.random() - 0.5) * 7;
-    dustPositions[i * 3 + 1] = -2.6 + Math.random() * 6.2;
-    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 5;
+    dustPositions[i * 3] = (Math.random() - 0.5) * 4.6;
+    dustPositions[i * 3 + 1] = -2.2 + Math.random() * 4.4;
+    dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 3.2;
   }
   const dustGeometry = new THREE.BufferGeometry();
   dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
@@ -594,17 +666,17 @@ function createChapter(specs, sections) {
      the frame never carries more than one beat's worth of labels. */
   const LABELS = [
     { text: 'Anti-CCP', beat: 1, anchor: () => antibodies[2].position },
-    { text: 'Synovial inflammation', beat: 2, anchor: () => new THREE.Vector3(2.05, -0.15, 0.9) },
+    { text: 'Synovial inflammation', beat: 2, anchor: () => new THREE.Vector3(1.35, 0.0, 0.3) },
     { text: 'ACPA / Rheumatoid factor', beat: 2, anchor: () => cells[1].position },
-    { text: 'TNF-α', beat: 3, anchor: () => new THREE.Vector3(0.95, 0.35, 0.5) },
-    { text: 'IL-1', beat: 3, anchor: () => new THREE.Vector3(-0.75, -0.55, 0.6) },
-    { text: 'IL-6', beat: 3, anchor: () => new THREE.Vector3(0.15, -1.15, 0.75) },
-    { text: 'Synovial hyperplasia', beat: 4, anchor: () => pannus[0].position },
-    { text: 'MMPs', beat: 5, anchor: () => mmps[0].position },
-    { text: 'Cartilage degradation', beat: 5, anchor: () => new THREE.Vector3(1.05, -1.95, 0.5) },
+    { text: 'TNF-α', beat: 3, anchor: () => new THREE.Vector3(0.7, 0.28, 0.3) },
+    { text: 'IL-1', beat: 3, anchor: () => new THREE.Vector3(-0.62, 0.1, 0.35) },
+    { text: 'IL-6', beat: 3, anchor: () => new THREE.Vector3(0.12, -0.22, 0.4) },
+    { text: 'Synovial hyperplasia', beat: 4, anchor: () => pannus[1].position },
+    { text: 'MMPs', beat: 5, anchor: () => mmps[0].position.clone().add(new THREE.Vector3(-0.25, 0.12, 0)) },
+    { text: 'Cartilage degradation', beat: 5, anchor: () => new THREE.Vector3(0.95, -0.12, 0.3) },
     { text: 'RANKL', beat: 6, anchor: () => rankl[0].position },
     { text: 'Osteoclasts', beat: 6, anchor: () => osteoclasts[0].position },
-    { text: 'Joint space narrowing', beat: 7, anchor: () => new THREE.Vector3(0.15, -0.25, 0.2) },
+    { text: 'Joint space narrowing', beat: 7, anchor: () => new THREE.Vector3(0.12, 0.02, 0.22) },
   ];
   for (const label of LABELS) {
     const node = document.createElement('span');
@@ -619,30 +691,30 @@ function createChapter(specs, sections) {
      look-at are interpolated along a curve so the camera keeps travelling
      between slides instead of cutting. */
   const CAM_POS = [
-    [0.0, 0.35, 11.4],
-    [0.7, 0.75, 6.6],
-    [-1.45, 0.1, 4.3],
-    [0.35, 0.35, 3.2],
-    [1.55, -0.15, 3.6],
-    [0.35, -1.5, 3.4],
-    [-0.95, -2.0, 3.3],
-    [0.0, -0.45, 5.6],
-    [0.9, 0.05, 6.9],
-    [1.7, -1.0, 5.3],
-    [0.9, -0.4, 5.9],
+    [0.0, 0.45, 9.6],
+    [0.75, 0.55, 5.2],
+    [-1.15, 0.3, 3.9],
+    [0.4, 0.35, 3.3],
+    [1.35, 0.2, 3.6],
+    [0.55, -0.3, 3.7],
+    [-0.75, -0.45, 3.8],
+    [0.0, 0.05, 4.8],
+    [0.95, 0.15, 5.6],
+    [1.5, -0.35, 5.0],
+    [0.85, -0.1, 5.2],
   ];
   const CAM_LOOK = [
-    [0.0, -0.2, 0],
-    [0.35, 0.25, 0],
-    [-1.05, -0.05, -0.15],
-    [0.3, 0.15, 0],
-    [1.05, -0.3, 0],
-    [0.2, -1.9, 0],
-    [-0.6, -2.2, 0],
-    [0.0, -0.3, 0],
-    [0.3, -0.4, 0],
-    [1.1, -1.85, 0],
-    [0.35, -0.65, 0],
+    [0.0, 0.05, 0],
+    [0.25, 0.05, 0],
+    [-0.35, 0.0, 0.05],
+    [0.1, 0.05, 0],
+    [0.55, 0.05, 0],
+    [0.3, -0.12, 0.1],
+    [-0.3, -0.15, 0.05],
+    [0.0, -0.02, 0],
+    [0.25, 0.0, 0],
+    [0.5, -0.1, 0],
+    [0.3, -0.03, 0],
   ];
   const posCurve = new THREE.CatmullRomCurve3(CAM_POS.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.35);
   const lookCurve = new THREE.CatmullRomCurve3(CAM_LOOK.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.35);
@@ -749,14 +821,30 @@ function createChapter(specs, sections) {
        It marks the stop where the talk turns to the weeks without medicine. */
     const activity = 1 + flare * 0.5 * (0.5 + 0.5 * Math.sin(time * 1.7));
 
-    // Bones close on each other as the joint space narrows.
-    femur.position.y = FEMUR_Y - state.narrowing * 0.8;
-    tibia.position.y = TIBIA_Y + state.narrowing * 0.8;
+    // Bones close on each other as the joint space narrows: the opening gap
+    // is illustrative, and the last beat brings them to their real spacing.
+    femurGroup.position.y = JOINT_OPEN * (1 - state.narrowing);
+    tibiaGroup.position.y = -JOINT_OPEN * (1 - state.narrowing);
+
+    // The kneecap is there for the opening shot only; it would stand between
+    // the camera and the cavity the rest of the chapter is about.
+    if (patellaParts.length) {
+      const fade = 1 - smoothstep(0.4, 1.2, beat);
+      for (const node of patellaParts) {
+        node.visible = fade > 0.01;
+        node.traverse((child) => {
+          if (child.isMesh) child.material.opacity = fade;
+        });
+      }
+    }
 
     // The lining: hotter, and a little thicker, as it inflames.
-    membrane.material.emissiveIntensity = (0.14 + state.inflammation * 0.6) * activity;
-    membrane.material.emissive.setRGB(0.16 + state.inflammation * 0.5, 0.05 + state.inflammation * 0.1, 0.04 + state.inflammation * 0.04);
-    membrane.scale.set(1.02 + state.inflammation * 0.05, 1, 0.94 + state.inflammation * 0.04);
+    membrane.material.emissiveIntensity = (0.02 + state.inflammation * 0.62) * activity;
+    membrane.material.emissive.setRGB(0.1 + state.inflammation * 0.62, 0.03 + state.inflammation * 0.12, 0.03 + state.inflammation * 0.05);
+    membrane.scale.set(1.0 + state.inflammation * 0.05, 1, 0.7 + state.inflammation * 0.04);
+    for (const sprite of liningGlow) {
+      sprite.material.opacity = state.inflammation * (0.22 + 0.1 * pulse);
+    }
     for (const sprite of heat) {
       sprite.material.opacity = state.inflammation * activity * (0.16 + 0.1 * pulse) * (0.7 + 0.3 * Math.sin(time * 0.7 + sprite.position.x));
     }
@@ -769,11 +857,11 @@ function createChapter(specs, sections) {
 
     // Cartilage is eaten away, and the bone surface under the osteoclasts goes
     // with it.
-    cartilageUniforms.uErosion.value = state.erosion * 0.34;
+    cartilageUniforms.uErosion.value = state.erosion * 0.24;
     for (const mesh of osteoclasts) {
       mesh.scale.setScalar(Math.max(0.001, mesh.userData.target * state.resorption));
     }
-    crater.scale.set(Math.max(0.001, 1.15 * state.resorption), Math.max(0.001, 0.6 * state.resorption), Math.max(0.001, 1.15 * state.resorption));
+    crater.scale.set(Math.max(0.001, 0.4 * state.resorption), Math.max(0.001, 0.22 * state.resorption), Math.max(0.001, 0.4 * state.resorption));
     crater.visible = state.resorption > 0.01;
 
     // Cells: slow orbits, brighter as the response builds.
@@ -809,12 +897,12 @@ function createChapter(specs, sections) {
         array[i3] += cytokineVelocity[i3] * delta * motion;
         array[i3 + 1] += cytokineVelocity[i3 + 1] * delta * motion;
         array[i3 + 2] += cytokineVelocity[i3 + 2] * delta * motion;
-        if (array[i3] > 1.75) array[i3] = -1.75;
-        else if (array[i3] < -1.75) array[i3] = 1.75;
-        if (array[i3 + 1] > 1.35) array[i3 + 1] = -1.95;
-        else if (array[i3 + 1] < -1.95) array[i3 + 1] = 1.35;
-        if (array[i3 + 2] > 1.3) array[i3 + 2] = -1.3;
-        else if (array[i3 + 2] < -1.3) array[i3 + 2] = 1.3;
+        if (array[i3] > 1.1) array[i3] = -1.1;
+        else if (array[i3] < -1.1) array[i3] = 1.1;
+        if (array[i3 + 1] > 0.55) array[i3 + 1] = -0.45;
+        else if (array[i3 + 1] < -0.45) array[i3 + 1] = 0.55;
+        if (array[i3 + 2] > 0.8) array[i3 + 2] = -0.8;
+        else if (array[i3 + 2] < -0.8) array[i3 + 2] = 0.8;
       }
       position.needsUpdate = true;
     }
@@ -830,7 +918,7 @@ function createChapter(specs, sections) {
       const travel = (time * d.speed + d.phase) % 1;
       sprite.position.set(
         d.start.x,
-        lerp(d.start.y, -2.1, travel),
+        lerp(d.start.y, -0.04, travel),
         d.start.z + Math.sin(travel * Math.PI) * 0.25,
       );
       sprite.material.opacity = state.resorption * Math.sin(travel * Math.PI) * 0.9;

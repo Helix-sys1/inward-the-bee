@@ -72,8 +72,8 @@
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
-  padding: 1rem 1.6rem;
+  gap: 0.7rem;
+  padding: 0.85rem 1.4rem;
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 999px;
   /* A solid pill, not a backdrop blur: a filter over a playing video costs a
@@ -81,8 +81,11 @@
   background: rgba(10, 8, 9, 0.82);
   color: #fff;
   font: inherit;
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  /* Small enough to sit inside a 390px phone frame without wrapping, large
+     enough to read on a desktop. */
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
   letter-spacing: 0.02em;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.25s ease, border-color 0.25s ease, opacity 0.4s ease,
     transform 0.25s ease;

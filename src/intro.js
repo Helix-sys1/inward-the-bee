@@ -21,17 +21,17 @@ export const INTRO_DONE = 'intro:done';
    bars: rows 134 to 946 are picture. Covering the viewport means scaling until
    that picture, not the whole frame, fills the window, then cropping the
    overflow. */
-const CLIP = { width: 1920, height: 1080, pictureTop: 177, pictureBottom: 945 };
+const CLIP = { width: 1920, height: 1080, pictureTop: 134, pictureBottom: 945 };
 
 /* The burned-in subtitle lines are centred and never wider than about 790px of
    the 1920, so the whole line stays on screen as long as the visible window is
    at least this wide. On a tall phone that is the limit on the crop: past it
    the picture keeps its whole subtitle and gives up height instead. */
-const SUBTITLE_WIDTH = 820;
+const SUBTITLE_WIDTH = 1620;
 
 /* Where the faces sit. The people stay on the middle of the picture, so the
    crop is centred there. */
-const SUBJECT_Y = 561;
+const SUBJECT_Y = 539;
 
 export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
   const overlay = document.createElement('div');

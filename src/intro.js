@@ -43,9 +43,18 @@ export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
   video.className = 'intro__video';
   video.src = src;
   video.playsInline = true;
+  // Muted and preloading from the first frame: a browser will buffer a muted
+  // video without a gesture, so by the time the reader taps, the film is
+  // already in memory and the tap starts it instead of a download. The tap
+  // unmutes it.
   video.preload = 'auto';
+  video.muted = true;
+  video.defaultMuted = true;
   video.controls = false;
+  video.disableRemotePlayback = true;
   video.setAttribute('playsinline', '');
+  video.setAttribute('preload', 'auto');
+  video.setAttribute('muted', '');
 
   const play = document.createElement('button');
   play.type = 'button';
@@ -96,6 +105,7 @@ export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
   window.addEventListener('orientationchange', layout);
 
   overlay.append(video, play, skip);
+  video.load();
   document.body.append(overlay);
   document.body.classList.add('intro-open');
 
@@ -132,7 +142,9 @@ export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
 
   play.addEventListener('click', () => {
     play.classList.add('is-loading');
+    // The film was buffered muted; the tap is the gesture that allows sound.
     video.muted = false;
+    video.defaultMuted = false;
     video.volume = 1;
     const started = video.play();
     if (started && typeof started.then === 'function') {

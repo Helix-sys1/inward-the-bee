@@ -77,7 +77,9 @@
   padding: 0.5rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
-  background: rgba(8, 6, 7, 0.6);
+  /* A solid pill rather than a backdrop blur: a filter over a playing video
+     costs a full-frame pass every frame on weaker GPUs. */
+  background: rgba(8, 6, 7, 0.72);
   color: rgba(255, 255, 255, 0.82);
   font: inherit;
   font-size: 0.85rem;

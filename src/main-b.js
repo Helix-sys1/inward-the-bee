@@ -90,8 +90,13 @@ function boot() {
 
   // The opening film runs before anything else: the page holds still behind
   // it, then hands over at the top of the skin entry.
+  // While the film runs, the journey is not just hidden: it does not render.
+  // The 3D scene, the caption layers and the hotspot pass all sit out, so the
+  // only thing the GPU and the main thread do is decode and show the video.
+  let filmPlaying = true;
   director.lenis.stop();
   window.addEventListener(INTRO_DONE, () => {
+    filmPlaying = false;
     director.restart();
     director.lenis.start();
     document.body.classList.remove('intro-open');
@@ -191,6 +196,8 @@ function boot() {
 
   // Runs after Lenis on the same GSAP ticker, so progress is fresh each frame.
   gsap.ticker.add((time, deltaMs) => {
+    // The opening film owns the frame until it is over.
+    if (filmPlaying) return;
     const dt = Math.min(deltaMs / 1000, 0.1);
     const renderScale = document.hidden ? null : governor?.update(deltaMs / 1000);
     if (renderScale) {

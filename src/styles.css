@@ -903,6 +903,11 @@ body::-webkit-scrollbar {
 /* The journey's own canvas steps back as a chapter takes the frame, so the
    handover is a crossfade rather than one canvas appearing over another. */
 #webgl { transition: opacity 0.6s ease; }
+
+/* While the opening film runs, the canvas is taken out of the picture
+   completely, so the compositor is not drawing a 3D frame behind an opaque
+   overlay every frame. */
+body.intro-open #webgl { visibility: hidden; }
 body.is-med-active #webgl,
 body.is-bee-active #webgl,
 body.is-philosophy-active #webgl { opacity: 0; }

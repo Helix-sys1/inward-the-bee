@@ -17,13 +17,21 @@ export const INTRO_DONE = 'intro:done';
  *
  * @param {{ src?: string, loadTimeout?: number }} [options]
  */
-const CLIP = { width: 720, height: 1280, pictureTop: 243, pictureBottom: 1037 };
+/* The clip is a 1920x1080 file with a 2.36:1 picture inside its own black
+   bars: rows 134 to 946 are picture. Covering the viewport means scaling until
+   that picture, not the whole frame, fills the window, then cropping the
+   overflow. */
+const CLIP = { width: 1920, height: 1080, pictureTop: 134, pictureBottom: 946 };
 
-/* Where the faces sit in the frame. The clip is one continuous shot of a
-   hospital corridor and the people in it stay on the middle of the picture,
-   a little above its centre, so a crop centred here keeps every face in
-   shot at both a wide window and a phone. */
-const SUBJECT_Y = 585;
+/* The burned-in subtitle lines are centred and never wider than about 790px of
+   the 1920, so the whole line stays on screen as long as the visible window is
+   at least this wide. On a tall phone that is the limit on the crop: past it
+   the picture keeps its whole subtitle and gives up height instead. */
+const SUBTITLE_WIDTH = 820;
+
+/* Where the faces sit. The people stay on the middle of the picture, so the
+   crop is centred there. */
+const SUBJECT_Y = 540;
 
 export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
   const overlay = document.createElement('div');
@@ -62,11 +70,22 @@ export function startIntro({ src = './intro.mp4', loadTimeout = 9000 } = {}) {
     const vh = window.innerHeight || document.documentElement.clientHeight;
     if (!vw || !vh) return;
     const pictureHeight = CLIP.pictureBottom - CLIP.pictureTop;
-    const scale = Math.max(vw / CLIP.width, vh / pictureHeight);
+    // The scale that fills the window, and the largest scale that still shows
+    // the whole subtitle line: the smaller of the two wins, so a narrow phone
+    // crops the sides less and keeps the words.
+    const cover = Math.max(vw / CLIP.width, vh / pictureHeight);
+    const subtitleSafe = vw / SUBTITLE_WIDTH;
+    const scale = Math.min(cover, subtitleSafe);
     const halfWidth = vw / scale / 2;
     const halfHeight = vh / scale / 2;
-    const cx = Math.min(Math.max(CLIP.width / 2, halfWidth), CLIP.width - halfWidth);
-    const cy = Math.min(Math.max(SUBJECT_Y, CLIP.pictureTop + halfHeight), CLIP.pictureBottom - halfHeight);
+    const pictureMidX = CLIP.width / 2;
+    const pictureMidY = (CLIP.pictureTop + CLIP.pictureBottom) / 2;
+    const cx = halfWidth >= CLIP.width / 2
+      ? pictureMidX
+      : Math.min(Math.max(pictureMidX, halfWidth), CLIP.width - halfWidth);
+    const cy = halfHeight >= pictureHeight / 2
+      ? pictureMidY
+      : Math.min(Math.max(SUBJECT_Y, CLIP.pictureTop + halfHeight), CLIP.pictureBottom - halfHeight);
     video.style.width = `${CLIP.width * scale}px`;
     video.style.height = `${CLIP.height * scale}px`;
     video.style.left = `${vw / 2 - cx * scale}px`;

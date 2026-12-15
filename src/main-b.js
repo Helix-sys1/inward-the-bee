@@ -102,7 +102,9 @@ function boot() {
     document.body.classList.remove('intro-open');
   });
   startIntro();
-  initClosing();
+  // The close plays his end card with its own sound: the site's soundscape
+  // steps aside while it runs, then comes back where the reader left it.
+  initClosing({ onSoundChange: (playing) => audio?.setPageVisible(!playing, gsap.ticker.time) });
 
   // prefers-reduced-motion, followed live if the reader changes it: no scroll
   // smoothing, no zoom blur, gentle crossfades instead of the rushing rewind,
